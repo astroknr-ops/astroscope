@@ -1,0 +1,5 @@
+അസ്ട്രോസ്കോപ് — GPL
+ഈ ആപ്പിന്റെ ഡാറ്റ AstroHopper (https://github.com/artyom-beilis/skyhopper, GPL) ൽ നിന്നും,
+രാശി വരകൾ western_constellations_atlas_of_space (GPL) ൽ നിന്നും,
+DSO വിവരങ്ങൾ OpenNGC (CC-BY-SA 4.0) ൽ നിന്നും എടുത്തതാണ്. അതിനാൽ ഈ ആപ്പും GPL ആയി തുറന്ന സോഴ്സിൽ പ്രസിദ്ധീകരിക്കണം.
+GitHub റിപ്പോയിൽ: Add file → Create new file → "LICENSE" എന്ന് പേരിട്ട് → Choose a license template → GNU GPL v3.0 .

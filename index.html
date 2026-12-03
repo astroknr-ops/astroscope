@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>അസ്ട്രോസ്കോപ് — ദൂരദർശിനി വഴികാട്ടി</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#050811">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;700&display=swap">
+<style>
+:root{--bg:#050811;--p:rgba(11,18,36,.92);--b:rgba(148,163,184,.25);--a:#38bdf8;--g:#fbbf24;--t:#f1f5f9;--m:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--t);font-family:"Noto Sans Malayalam",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+html.night{filter:sepia(1) saturate(5) hue-rotate(-50deg) brightness(.7)}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.bar{position:fixed;left:8px;right:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;z-index:5}
+#top{top:calc(8px + env(safe-area-inset-top,0px));gap:4px}#top button{padding:7px 8px}#alignBtn{font-size:12px}#bot{bottom:calc(8px + env(safe-area-inset-bottom,0px));flex-direction:column;align-items:stretch}
+button,select,input{background:var(--p);color:var(--t);border:1px solid var(--b);border-radius:10px;padding:8px 11px;font:inherit;font-size:13px}
+button.on{border-color:var(--a);color:var(--a);font-weight:700}
+#alignBtn{border-color:var(--g);color:var(--g);font-weight:700}
+.box{background:var(--p);border:1px solid var(--b);border-radius:12px;padding:8px 12px;font-size:13px;line-height:1.6}
+#info b{color:var(--g)}#dd{font-size:17px;font-weight:700;color:var(--a)}
+#msg{position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:6;font-size:22px;font-weight:700;color:var(--g);text-shadow:0 0 8px #000;display:none;text-align:center}
+#help{position:fixed;inset:0;z-index:9;background:rgba(2,6,23,.8);display:flex;align-items:center;justify-content:center}
+#help .box{max-width:min(92vw,430px);max-height:86vh;overflow:auto;padding:16px 18px;user-select:text}
+#help h2{color:var(--g);font-size:17px;margin-bottom:6px}#help li{margin:3px 0 3px 18px}#help small{color:var(--m)}
+#manWin{position:fixed;inset:0;z-index:12;background:rgba(2,6,23,.85);align-items:center;justify-content:center}#manWin .box{position:relative;max-width:min(94vw,520px);max-height:90vh;overflow:auto;padding:16px 18px;user-select:text;-webkit-user-select:text}#manWin h2{color:var(--g);font-size:17px;margin:0 28px 8px 0}#manWin h3{color:var(--a);font-size:14px;margin:10px 0 4px}#manWin li{margin:3px 0 3px 18px}#manWin code{color:var(--g)}#set{position:fixed;right:8px;top:calc(56px + env(safe-area-inset-top,0px));z-index:7;display:none;width:250px}
+#set label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:5px 0}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="bar" id="top">
+ <button id="alignBtn">◎ അലൈൻ</button><button id="fm">−</button><span class="box" id="fov" style="padding:6px 9px">60°</span><button id="fp">+</button>
+ <button id="wp">&lt;</button><button id="wn">&gt;</button><span style="flex:1"></span><button id="hand" title="കൈ / കോമ്പസ്">✋</button><button id="gear">⚙</button><button id="q">❓</button>
+</div>
+<div class="box" id="set">
+ <label>മാഗ്നിറ്റ്യൂഡ് (നക്ഷത്രം) ≤ <span><button id="smm">−</button> <b id="sm">4</b> <button id="smp">+</button></span></label>
+ <label>DSO ≤ <span><button id="dmm">−</button> <b id="dm">8</b> <button id="dmp">+</button></span></label>
+ <label>രാത്രി (ചുവപ്പ്) മോഡ് <input type="checkbox" id="night"></label>
+ <label>സ്ക്രീൻ ഓൺ ആയിരിക്കട്ടെ <input type="checkbox" id="wake"></label>
+ <label>സ്ഥലം (GPS) <button id="gps">📍 എടുക്കുക</button></label>
+ <div id="loc" style="color:var(--m);font-size:12px"></div>
+ <div id="flt" style="margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px"><label><input type="checkbox" data-f="ln"> രാശി വരകൾ</label><label><input type="checkbox" data-f="cn"> രാശി പേര്</label><label><input type="checkbox" data-f="nm"> നക്ഷത്ര പേര്</label><label><input type="checkbox" data-f="Oc"> OC</label><label><input type="checkbox" data-f="Gc"> GC</label><label><input type="checkbox" data-f="Ga"> ഗാലക്സി</label><label><input type="checkbox" data-f="Ne"> നെബുല</label></div>
+ <button id="wedit" style="width:100%">📋 കാണേണ്ട വസ്തുക്കളുടെ പട്ടിക മാറ്റുക</button>
+ <button id="reset" style="width:100%;margin-top:6px">↻ അലൈൻമെന്റ് / ലക്ഷ്യം ഒഴിവാക്കുക</button>
+ <button id="sens" style="width:100%;margin-top:6px">സെൻസർ അനുമതി നൽകുക</button>
+</div>
+<div id="msg"></div>
+<div class="bar" id="bot">
+ <div class="box" id="info">ലക്ഷ്യം തിരഞ്ഞെടുക്കാൻ ആകാശത്തിൽ ഒരു വസ്തുവിൽ തൊടുക അല്ലെങ്കിൽ താഴെ തിരയുക.</div>
+ <div style="display:flex;gap:6px"><input id="s" list="dl" placeholder="തിരയുക: M42, Sirius, Mars, ഓറിയോൺ…" style="flex:1"><button id="go">പോകൂ</button></div>
+ <datalist id="dl"></datalist>
+</div>
+<div id="help"><div class="box">
+<div style="text-align:center"><img src="icon-192.png" alt="അസ്ട്രോസ്കോപ്" width="96" height="96"></div><h2>അസ്ട്രോസ്കോപ് — ഉപയോഗിക്കുന്ന വിധം</h2>
+<p>ടെലിസ്കോപ്പിൽ ഫോൺ ഘടിപ്പിച്ച് ഒരു വസ്തുവിൽ നിന്ന് മറ്റൊന്നിലേക്ക് "ഹോപ്പ്" ചെയ്യാനുള്ള വഴികാട്ടി.</p>
+<ul><li>ഫോണിന്റെ <b>മുകൾഭാഗം</b> ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലേക്കും, സ്ക്രീൻ ട്യൂബിന് സമാന്തരമായും ഘടിപ്പിക്കുക.</li>
+<li>ലക്ഷ്യത്തിനടുത്തുള്ള തിളക്കമുള്ള നക്ഷത്രത്തിലേക്ക് ടെലിസ്കോപ്പ് തിരിച്ച് <b>◎ അലൈൻ</b> അമർത്തി ആ നക്ഷത്രത്തിൽ തൊടുക. 3 സെക്കൻഡ് അനങ്ങാതെ നിർത്തുക.</li>
+<li>ഇനി കാണേണ്ട വസ്തുവിൽ തൊടുക (അല്ലെങ്കിൽ തിരയുക). വരയും താഴത്തെ "ഉയരം / ദിശ" സംഖ്യകളും പൂജ്യത്തോടടുക്കുംവരെ ടെലിസ്കോപ്പ് നീക്കുക.</li>
+<li>ഓരോ പുതിയ ലക്ഷ്യത്തിനും വീണ്ടും അലൈൻ ചെയ്യുക (ഗൈറോ പതുക്കെ തെറ്റും).</li>
+<li>കോമ്പസ് തെറ്റാണെങ്കിൽ ✋ അമർത്തി സ്ക്രീൻ വലിച്ച് ആകാശം തിരിച്ച് അലൈൻ ചെയ്യാം. കോമ്പസ് ശരിയാക്കാൻ ഫോൺ "8" പോലെ വീശുക.</li></ul>
+<p style="margin:8px 0"><button id="hman">📖 പൂർണ്ണ മാന്വൽ</button> <button id="hok" class="on">മനസ്സിലായി</button></p>
+<small>ഗ്രഹ/ചന്ദ്ര സ്ഥാനങ്ങൾ ഏകദേശ കണക്കാണ് (ചന്ദ്രൻ ≈0.3°). ആദ്യം ഓൺലൈനിൽ തുറന്ന് "ഹോം സ്ക്രീനിൽ ചേർക്കുക" ചെയ്താൽ ഓഫ്‌ലൈനും പ്രവർത്തിക്കും. © ആസ്ട്രോ കണ്ണൂർ — പ്രഭാകരൻ കോവൂർ<br>ഈ ആപ്പ് GPL ലൈസൻസിൽ. ആശയം/ഡാറ്റ: AstroHopper (Artyom Beilis), western_constellations_atlas_of_space (GPL), OpenNGC (CC-BY-SA 4.0)</small>
+</div></div>
+<div id="manWin" style="display:none"><div class="box">
+<button id="manX" style="position:absolute;right:8px;top:8px;padding:2px 8px">✕</button>
+<h2>📖 അസ്ട്രോസ്കോപ് മാന്വൽ</h2>
+<h3>പ്രവർത്തനം</h3>
+<ol><li>ആപ്പ് തുറന്ന്, ടെലിസ്കോപ്പിൽ ഘടിപ്പിക്കും മുമ്പ് ഫോൺ "8" പോലെ വീശി കോമ്പസ് ശരിയാക്കുക.</li>
+<li>ഫോണിന്റെ <b>മുകൾഭാഗം</b> ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലേക്ക് വരണം; ഫോൺ ട്യൂബിനോട് ചേർന്ന് പരന്ന് ഇരിക്കണം. (ക്യാമറ ഉപയോഗിക്കുന്ന സാധാരണ സ്കൈ ആപ്പുകളിൽ നിന്ന് ഇത് വ്യത്യസ്തമാണ്.)</li>
+<li>കാണേണ്ട വസ്തുവിനടുത്തുള്ള, എളുപ്പം തിരിച്ചറിയാവുന്ന തിളക്കമുള്ള നക്ഷത്രത്തിലേക്ക് ടെലിസ്കോപ്പ് തിരിക്കുക. ഉദാ: M41, M47 കാണാൻ സിറിയസ്.</li>
+<li><b>◎ അലൈൻ</b> അമർത്തി ആ നക്ഷത്രത്തിൽ തൊടുക. 3 സെക്കൻഡ് അനങ്ങാതെ നിർത്തുക. "അലൈൻഡ് ✓" കാണിക്കും; മധ്യത്തിലെ ക്രോസ് ടെലിസ്കോപ്പ് നോക്കുന്ന ഭാഗമാണ്.</li>
+<li>കാണേണ്ട വസ്തുവിൽ തൊടുക അല്ലെങ്കിൽ താഴെ തിരയുക. ചുവന്ന വരയും "ഉയരം / ദിശ" വ്യത്യാസവും കാണിക്കും.</li>
+<li>ആ സംഖ്യകൾ പൂജ്യത്തിനടുത്ത് (✓) എത്തുംവരെ ടെലിസ്കോപ്പ് നീക്കുക. ദിശ + ആണെങ്കിൽ ക്ലോക്ക്‌വൈസ് (വലത്തോട്ട്), ഉയരം + ആണെങ്കിൽ മുകളിലേക്ക്.</li>
+<li>അടുത്ത വസ്തുവിന് മുമ്പ് വീണ്ടും അലൈൻ ചെയ്യുക. ഫോണിലെ ഗൈറോ കുറേ നേരം/കുറേ നീക്കങ്ങൾക്ക് ശേഷം കൃത്യത നഷ്ടപ്പെടും.</li></ol>
+<h3>ഐഫോൺ ഉപയോക്താക്കൾ</h3>
+<ul><li>ആപ്പ് തുറന്ന ശേഷം ⚙ → "സെൻസർ അനുമതി നൽകുക" അമർത്തി അനുമതി കൊടുക്കണം (iOS 13+).</li><li>സ്ഥലത്തിന്: Settings → Privacy → Location Services ഓൺ, Safari Websites → "While Using".</li></ul>
+<h3>ഇൻസ്റ്റാൾ ചെയ്യൽ</h3>
+<ul><li>Android Chrome: ⋮ → "Install app" / "Add to Home screen".</li><li>iPhone Safari: Share → "Add to Home Screen".</li><li>ഓഫ്‌ലൈൻ പരിശോധന: എല്ലാ ആപ്പും അടച്ച് ഫ്ലൈറ്റ് മോഡിൽ ഐക്കൺ തൊടുക. ഫോണുകളിൽ ആദ്യ തവണ ഇന്റർനെറ്റ് വേണം.</li></ul>
+<h3>പ്രശ്നപരിഹാരം</h3>
+<ul><li><b>ആകാശം പ്രതീക്ഷിച്ചതിൽ നിന്ന് വ്യത്യസ്തം:</b> ⚙ ൽ സ്ഥലവും ഫോണിലെ സമയവും ശരിയാണോ എന്ന് നോക്കുക; GPS അമർത്തുക.</li>
+<li><b>ഫോൺ നീക്കിയിട്ടും ഒന്നും മാറുന്നില്ല:</b> സെൻസർ അനുമതി നൽകിയോ? മറ്റ് സ്കൈ ആപ്പുകൾ പ്രവർത്തിക്കുന്നുണ്ടോ?</li>
+<li><b>ഉയരം മാത്രം മാറുന്നു / ദിശ ശരിയല്ല:</b> കോമ്പസ് ലഭ്യമല്ലാത്തതാകാം. ✋ അമർത്തി സ്ക്രീൻ വലിച്ച് ദിശ ശരിയാക്കി അലൈൻ ചെയ്യുക.</li>
+<li><b>നക്ഷത്രത്തിലേക്ക് ചൂണ്ടിയിട്ടും ഫോൺ മറ്റൊരിടം കാണിക്കുന്നു:</b> "8" വീശി കോമ്പസ് ശരിയാക്കുക; ➕ അമർത്തി കാഴ്ച (FOV) മാറ്റി നക്ഷത്രം കണ്ടെത്തുക; അല്ലെങ്കിൽ ✋ മാനുവൽ.</li>
+<li><b>സ്ക്രീൻ വേഗം ഇരുളുന്നു:</b> ⚙ → "സ്ക്രീൻ ഓൺ", അല്ലെങ്കിൽ ഫോൺ സ്ലീപ് സമയം കൂട്ടുക.</li>
+<li><b>ദിശ വിചിത്രമായി പിന്നോട്ട് പോകുന്നു:</b> ഗൈറോ കൃത്യത നഷ്ടപ്പെട്ടു. വീണ്ടും ശ്രമിക്കുക; ദിശയിൽ ലക്ഷ്യത്തോട് അടുത്തുള്ള നക്ഷത്രത്തിൽ അലൈൻ ചെയ്യുക; ആദ്യം ഉയരം ശരിയാക്കുക (ഉയരം കൂടുതൽ കൃത്യമാണ്).</li>
+<li><b>പിഞ്ച് ചെയ്യുമ്പോൾ പേജ് മുഴുവൻ വലുതാകുന്നു:</b> ബ്രൗസറിലെ "force zoom" ഓഫ് ചെയ്യുക. ഐഫോണിൽ ഇത് ഒഴിവാക്കാൻ വഴിയില്ല; − / + ബട്ടണുകൾ ഉപയോഗിക്കുക.</li></ul>
+<h3>നിയന്ത്രണങ്ങൾ</h3>
+<ul><li><b>മുകളിൽ ഇടത്:</b> ◎ അലൈൻ (✗ അലൈൻ ചെയ്തിട്ടില്ല, ✓ അലൈൻഡ്), − / + കാഴ്ച (FOV), &lt; &gt; കാണേണ്ട വസ്തുക്കളുടെ പട്ടിക.</li>
+<li><b>മുകളിൽ വലത്:</b> ✋ മാനുവൽ / സെൻസർ മോഡ്, ⚙ ക്രമീകരണം, ❓ സഹായം.</li>
+<li><b>⚙ ക്രമീകരണം:</b> നക്ഷത്ര/DSO മാഗ്നിറ്റ്യൂഡ് പരിധി, ചുവപ്പ് രാത്രി മോഡ്, സ്ക്രീൻ ഓൺ, GPS, രാശി വര/പേര്/നക്ഷത്ര പേര്, OC / GC / ഗാലക്സി / നെബുല ഫിൽട്ടർ, പട്ടിക മാറ്റൽ, ↻ അലൈൻമെന്റ് ഒഴിവാക്കൽ, സെൻസർ അനുമതി.</li>
+<li><b>താഴെ:</b> ലക്ഷ്യത്തിന്റെ വിവരം, ഉയരം/ദിശ വ്യത്യാസം, തിരയൽ (പേര്, M നമ്പർ, NGC നമ്പർ).</li>
+<li><b>ചിഹ്നങ്ങൾ:</b> വെള്ള ഡോട്ട് നക്ഷത്രം; നീല ഡോട്ടഡ് വൃത്തം OC; വൃത്തവും കുരിശും GC; ദീർഘവൃത്തം ഗാലക്സി; ചതുരം നെബുല; മഞ്ഞ ഡോട്ട് ഗ്രഹം/ചന്ദ്രൻ/സൂര്യൻ; ചുവപ്പ് വൃത്തം ലക്ഷ്യം.</li>
+<li>മലയാളം പേര് ഇല്ലാത്ത വസ്തുക്കൾക്ക് ഇംഗ്ലീഷ് പേര് കാണിക്കും.</li></ul>
+<h3>പട്ടിക (Watch list)</h3>
+<p>⚙ → "പട്ടിക മാറ്റുക" ൽ വസ്തുക്കളുടെ പേരുകൾ കോമ ഇട്ട് എഴുതുക, ഉദാ: <code>M31, M64, Albireo, NGC869</code>. പിന്നീട് &lt; &gt; കൊണ്ട് ഓരോന്നായി കാണാം. പട്ടിക ഫോണിൽ സേവ് ആകും.</p>
+<h3>ഇക്വറ്റോറിയൽ മൗണ്ട്</h3>
+<p>ആപ്പ് Alt-Az (ഡോബ്സോണിയൻ പോലുള്ള) മൗണ്ട് ആണ് കരുതുന്നത്. ഇക്വറ്റോറിയൽ മൗണ്ടിൽ ഫോണിന്റെ അക്ഷവും ടെലിസ്കോപ്പിന്റെ അക്ഷവും തമ്മിലുള്ള വ്യത്യാസം (e) കാരണം അധിക പിശക് വരും: ≈ 2e·sin(Δα/2)·sin(δ). ധ്രുവത്തിനടുത്തുള്ള ലക്ഷ്യങ്ങൾക്കും വലിയ RA മാറ്റത്തിനും ഇത് കൂടും.</p>
+<h3>അറിയേണ്ടത്</h3>
+<p>ഗ്രഹ/ചന്ദ്ര സ്ഥാനം ഏകദേശ കണക്കാണ്. ഫോൺ സെൻസർ കൃത്യത പരിമിതമാണ്; അതുകൊണ്ടാണ് ഓരോ ലക്ഷ്യത്തിനും മുമ്പ് അലൈൻ ചെയ്യുന്നത്.</p>
+<p><small>ഈ മാന്വലിന്റെ ഘടന AstroHopper മാന്വൽ (Artyom Beilis, GPL) അടിസ്ഥാനമാക്കി, അസ്ട്രോസ്കോപ്പിനായി മലയാളത്തിൽ എഴുതിയത്. © ആസ്ട്രോ കണ്ണൂർ</small></p>
+</div></div>
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id),D=Math.PI/180,cv=$("c"),x=cv.getContext("2d");
+const TY={Oc:"തുറന്ന ക്ലസ്റ്റർ",Gc:"ഗോളീയ ക്ലസ്റ്റർ",Ga:"ഗാലക്സി",Ne:"നെബുല"};
+const ALL=[];CAT.s.forEach(a=>ALL.push({ra:a[0],de:a[1],mg:a[2],n:a[3]||"",ml:CAT.sml[a[3]]||"",k:0,az:0,alt:-90}));
+CAT.d.forEach(a=>ALL.push({ra:a[0],de:a[1],mg:a[2],t:a[3],n:a[4],n2:a[5],sz:a[6],ml:"",k:1,az:0,alt:-90}));
+const LN=CAT.l.map(a=>({a:{ra:a[0],de:a[1]},b:{ra:a[2],de:a[3]}})),CN=CAT.c.map(a=>({ra:a[0],de:a[1],n:a[2],ml:a[3]}));
+const PL=["Mercury","Venus","Mars","Jupiter","Saturn","Moon","Sun"].map((n,i)=>({n,ml:"",k:i>4?2+(i==6):2,ra:0,de:0,mg:0,az:0,alt:-90}));PL.forEach(p=>{p.ml={Mercury:"ബുധൻ",Venus:"ശുക്രൻ",Mars:"ചൊവ്വ",Jupiter:"വ്യാഴം",Saturn:"ശനി",Moon:"ചന്ദ്രൻ",Sun:"സൂര്യൻ"}[p.n];p.k=p.n=="Sun"?3:2;ALL.push(p)});
+const FL=JSON.parse(localStorage.getItem("as_fl")||'{"Oc":1,"Gc":1,"Ga":1,"Ne":1,"ln":1,"cn":1,"nm":1}');
+// ---- ജ്യോതിശാസ്ത്രം ----
+const jd=t=>t/864e5+2440587.5, rev=a=>((a%360)+360)%360, S=a=>Math.sin(a*D), C=a=>Math.cos(a*D);
+function prec(o,T){const a=o.ra*D,d=o.de*D,m=0.012806,n=0.005567;return{ra:o.ra+T*(m+n*Math.sin(a)*Math.tan(d)),de:o.de+T*n*Math.cos(a)}}
+function kep(N,i,w,a,e,M){let E=M+e/D*S(M)*(1+e*C(M));for(let k=0;k<6;k++)E-=(E-e/D*S(E)-M)/(1-e*C(E));const xv=a*(C(E)-e),yv=a*Math.sqrt(1-e*e)*S(E),v=Math.atan2(yv,xv)/D,r=Math.hypot(xv,yv);return{r,l:v+w,N,i}}
+function pos3(P,d){const o=P(d),x=o.r*(C(o.N)*C(o.l)-S(o.N)*S(o.l)*C(o.i)),y=o.r*(S(o.N)*C(o.l)+C(o.N)*S(o.l)*C(o.i)),z=o.r*S(o.l)*S(o.i);return[x,y,z]}
+const EL={
+ Mercury:d=>kep(48.3313+3.24587e-5*d,7.0047+5e-8*d,29.1241+1.01444e-5*d,0.387098,0.205635+5.59e-10*d,rev(168.6562+4.0923344368*d)),
+ Venus:d=>kep(76.6799+2.4659e-5*d,3.3946+2.75e-8*d,54.891+1.38374e-5*d,0.72333,0.006773-1.302e-9*d,rev(48.0052+1.6021302244*d)),
+ Mars:d=>kep(49.5574+2.11081e-5*d,1.8497-1.78e-8*d,286.5016+2.92961e-5*d,1.523688,0.093405+2.516e-9*d,rev(18.6021+0.5240207766*d)),
+ Jupiter:d=>kep(100.4542+2.76854e-5*d,1.303-1.557e-7*d,273.8777+1.64505e-5*d,5.20256,0.048498+4.469e-9*d,rev(19.895+0.0830853001*d)),
+ Saturn:d=>kep(113.6634+2.3898e-5*d,2.4886-1.081e-7*d,339.3939+2.97661e-5*d,9.55475,0.055546-9.499e-9*d,rev(316.967+0.0334442282*d))};
+const ML={Mercury:"ബുധൻ",Venus:"ശുക്രൻ",Mars:"ചൊവ്വ",Jupiter:"വ്യാഴം",Saturn:"ശനി",Moon:"ചന്ദ്രൻ",Sun:"സൂര്യൻ"};
+function sunPos(d){const w=282.9404+4.70935e-5*d,e=0.016709-1.151e-9*d,M=rev(356.047+0.9856002585*d),E=M+e/D*S(M)*(1+e*C(M)),xv=C(E)-e,yv=Math.sqrt(1-e*e)*S(E),v=Math.atan2(yv,xv)/D,r=Math.hypot(xv,yv),l=v+w;return{x:r*C(l),y:r*S(l),l:rev(l),M}}
+function eq(x,y,z,d){const ob=23.4393-3.563e-7*d,ye=y*C(ob)-z*S(ob),ze=y*S(ob)+z*C(ob);return{ra:rev(Math.atan2(ye,x)/D),de:Math.atan2(ze,Math.hypot(x,ye))/D}}
+function bodies(t){const d=jd(t)-2451543.5,sn=sunPos(d),out=[];
+ for(const k in EL){const o=EL[k](d);let l=o.l,la=0,r=o.r;
+  const Mj=rev(19.895+0.0830853001*d),Ms=rev(316.967+0.0334442282*d);
+  if(k=="Jupiter")l+=-0.332*S(2*Mj-5*Ms-67.6)-0.056*S(2*Mj-2*Ms+21)+0.042*S(3*Mj-5*Ms+21)-0.036*S(Mj-2*Ms)+0.022*C(Mj-Ms)+0.023*S(2*Mj-3*Ms+52)-0.016*S(Mj-5*Ms-69);
+  if(k=="Saturn"){l+=0.812*S(2*Mj-5*Ms-67.6)-0.229*C(2*Mj-4*Ms-2)+0.119*S(Mj-2*Ms-3)+0.046*S(2*Mj-6*Ms-69)+0.014*S(Mj-3*Ms+32);la=-0.02*C(2*Mj-4*Ms-2)+0.018*S(2*Mj-6*Ms-49)}
+  const xh=r*(C(o.N)*C(l)-S(o.N)*S(l)*C(o.i)),yh=r*(S(o.N)*C(l)+C(o.N)*S(l)*C(o.i)),zh=r*S(l)*S(o.i)+r*S(la)*0;
+  const e=eq(xh+sn.x,yh+sn.y,zh+(la?r*S(la):0),d);out.push({n:k,ml:ML[k],k:2,...e,mg:0})}
+ // ചന്ദ്രൻ
+ const N=125.1228-0.0529538083*d,i=5.1454,w=318.0634+0.1643573223*d,Mm=rev(115.3654+13.0649929509*d),mo=kep(N,i,w,60.2666,0.0549,Mm);
+ const Lm=N+w+Mm,Ls=sn.l,D2=Lm-Ls,F=Lm-N,Ms2=sn.M;let ml=mo.l;let mr=mo.r;
+ ml+=-1.274*S(Mm-2*D2)+0.658*S(2*D2)-0.186*S(Ms2)-0.059*S(2*Mm-2*D2)-0.057*S(Mm-2*D2+Ms2)+0.053*S(Mm+2*D2)+0.046*S(2*D2-Ms2)+0.041*S(Mm-Ms2)-0.035*S(D2)-0.031*S(Mm+Ms2)-0.015*S(2*F-2*D2)+0.011*S(Mm-4*D2);
+ const mla=-0.173*S(F-2*D2)-0.055*S(Mm-F-2*D2)-0.046*S(Mm+F-2*D2)+0.033*S(F+2*D2)+0.017*S(2*Mm+F);mr+=-0.58*C(Mm-2*D2)-0.46*C(2*D2);
+ const xm=mr*C(ml)*C(mla),ym=mr*S(ml)*C(mla),zm=mr*S(mla);const em=eq(xm,ym,zm,d);out.push({n:"Moon",ml:ML.Moon,k:2,...em,mg:0,par:Math.asin(1/mr)/D});
+ const es=eq(sn.x,sn.y,0,d);out.push({n:"Sun",ml:ML.Sun,k:3,...es,mg:0});return out}
+// ---- സ്ഥാനം/സമയം ----
+let loc=JSON.parse(localStorage.getItem("as_loc")||"null")||{lat:11.963728,lon:75.511058,src:"കോവൂർ, കണ്ണൂർ (സ്ഥിരം)"};
+let st={mag:+(localStorage.getItem("as_mag")||4),dso:+(localStorage.getItem("as_dso")||8),fov:60,manual:false,man:{az:180,alt:45},sens:null,off:{az:0,alt:0},aligned:false,mode:"idle",tgt:null,cnt:0,alStar:null};
+function horiz(o,gmst){const H=(gmst+loc.lon-o.ra)*D,f=loc.lat*D,d=o.de*D;const sa=Math.sin(d)*Math.sin(f)+Math.cos(d)*Math.cos(f)*Math.cos(H);let alt=Math.asin(sa)/D;const az=rev(Math.atan2(-Math.cos(d)*Math.sin(H),Math.sin(d)*Math.cos(f)-Math.cos(d)*Math.sin(f)*Math.cos(H))/D);
+ if(o.par)alt-=o.par*Math.cos(alt*D);return{az,alt}}
+let OBJ=ALL,CLN=[];
+function refresh(){const t=Date.now(),J=jd(t),T=(J-2451545)/365.25,gm=rev(280.46061837+360.98564736629*(J-2451545)),bd=bodies(t);
+ for(const o of ALL){if(o.k===0||o.k===1){const p=prec(o,T),h=horiz(p,gm);o.az=h.az;o.alt=h.alt}}
+ for(const b of bd){const o=PL.find(p=>p.n===b.n),h=horiz(b,gm);o.ra=b.ra;o.de=b.de;o.az=h.az;o.alt=h.alt}
+ CLN=LN.map(l=>{const a=horiz(prec(l.a,T),gm),b=horiz(prec(l.b,T),gm);return{a,b}});
+ CN.forEach(c=>{const h=horiz(prec(c,T),gm);c.az=h.az;c.alt=h.alt});}
+// ---- സെൻസർ ----
+let sv=null;
+function onOri(e){if(e.alpha==null||e.beta==null)return;let al=e.alpha;if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))al=360-e.webkitCompassHeading;const a=al*D,b=e.beta*D,E=-Math.cos(b)*Math.sin(a),N=Math.cos(a)*Math.cos(b),U=Math.sin(b);
+ if(!sv)sv=[E,N,U];else{const k=.25;sv=[sv[0]+(E-sv[0])*k,sv[1]+(N-sv[1])*k,sv[2]+(U-sv[2])*k]}
+ st.sens={az:rev(Math.atan2(sv[0],sv[1])/D),alt:Math.asin(Math.max(-1,Math.min(1,sv[2]/Math.hypot(...sv))))/D};}
+function startSens(){const ev=("ondeviceorientationabsolute" in window)?"deviceorientationabsolute":"deviceorientation";window.addEventListener(ev,onOri,true)}
+async function askSens(){try{if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")return msg("അനുമതി നിരസിച്ചു",1500)}startSens();msg("സെൻസർ ഓൺ",1200)}catch(e){msg("സെൻസർ ലഭ്യമല്ല",1500)}}
+const cur=()=>{const s=st.manual||!st.sens?st.man:st.sens;return{az:rev(s.az+st.off.az),alt:s.alt+st.off.alt}};
+// ---- വര ----
+let W,H,k,cen;const wr=a=>((a+540)%360)-180;
+function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}addEventListener("resize",rs);rs();
+function proj(o,c){const A=o.az*D,L=o.alt*D,a0=c.az*D,l0=c.alt*D,v=[Math.cos(L)*Math.sin(A),Math.cos(L)*Math.cos(A),Math.sin(L)],
+ r=[Math.cos(a0),-Math.sin(a0),0],u=[-Math.sin(l0)*Math.sin(a0),-Math.sin(l0)*Math.cos(a0),Math.cos(l0)],f=[Math.cos(l0)*Math.sin(a0),Math.cos(l0)*Math.cos(a0),Math.sin(l0)],
+ dt=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],z=dt(v,f);if(z<.05)return null;return{x:W/2+k*dt(v,r)/z,y:H/2-k*dt(v,u)/z}}
+function draw(){const c=cur(),dp=devicePixelRatio;k=(W/2)/Math.tan(st.fov/2*D);x.fillStyle="#050811";x.fillRect(0,0,W,H);
+ x.font=`${12*dp}px "Noto Sans Malayalam",sans-serif`;x.textBaseline="middle";
+ const hz=[];for(let a=0;a<360;a+=2)hz.push(proj({az:a,alt:0},c));x.strokeStyle="rgba(251,191,36,.35)";x.lineWidth=dp;x.beginPath();let pen=false;hz.forEach(p=>{if(!p){pen=false;return}pen?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y);pen=true});x.stroke();
+ if(FL.ln){x.strokeStyle="rgba(250,204,21,.4)";x.beginPath();for(const l of CLN){if(l.a.alt<-5&&l.b.alt<-5)continue;const p=proj(l.a,c),q=proj(l.b,c);if(!p||!q)continue;if(Math.abs(p.x-q.x)>W||Math.abs(p.y-q.y)>H)continue;x.moveTo(p.x,p.y);x.lineTo(q.x,q.y)}x.stroke()}
+ if(FL.cn&&st.fov>25){x.fillStyle="rgba(250,204,21,.7)";x.textAlign="center";for(const q of CN){if(q.alt<0)continue;const p=proj(q,c);if(p)x.fillText(q.ml?(q.ml.includes("(")?q.ml:q.ml+" · "+q.n):q.n,p.x,p.y)}x.textAlign="left"}
+ st.hit=[];
+ for(const o of ALL){if(o.alt<-2)continue;if(o.k===0&&o.mg>st.mag)continue;if(o.k===1&&(o.mg>st.dso||!FL[o.t]))continue;const p=proj(o,c);if(!p||p.x<-20||p.x>W+20||p.y<-20||p.y>H+20)continue;let r,col;
+  if(o.k===0){r=Math.max(1,(5.2-o.mg)*1.25)*dp;col="#fff"}else if(o.k===1){r=Math.max(5,Math.min(14,(o.sz||5)*k*D/60/dp*.5))*dp;col="#38bdf8"}else{r=(o.n=="Moon"||o.n=="Sun"?9:6)*dp;col="#fbbf24"}
+  x.fillStyle=col;x.strokeStyle=col;x.lineWidth=dp;x.beginPath();
+  if(o.k===1){if(o.t=="Ga")x.ellipse(p.x,p.y,r*1.3,r*.7,-.5,0,7);else if(o.t=="Ne")x.rect(p.x-r,p.y-r,2*r,2*r);else{x.arc(p.x,p.y,r,0,7);if(o.t=="Gc"){x.moveTo(p.x-r,p.y);x.lineTo(p.x+r,p.y);x.moveTo(p.x,p.y-r);x.lineTo(p.x,p.y+r)}else x.setLineDash([3*dp,3*dp])}x.stroke();x.setLineDash([])}else{x.arc(p.x,p.y,r,0,7);x.fill()}
+  const lab=o.k>1||(o.k===0&&o.n&&FL.nm&&(o.mg<2.6||st.fov<40))||(o.k===1&&(((/^M\d/.test(o.n)||o.n2)&&(o.mg<7||st.fov<25))||st.fov<10));
+  if(lab){x.fillStyle=o.k===1?"#7dd3fc":o.k>1?"#fcd34d":"#cbd5e1";x.fillText((o.ml?o.ml+" · ":"")+(o.n2&&o.k===1&&st.fov<25?o.n2:o.n),p.x+r+4*dp,p.y)}
+  if(o.k!==0||o.n)st.hit.push({o,p})}
+ if(st.tgt){const t=st.tgt,p=proj(t,c);x.strokeStyle="#f43f5e";x.lineWidth=2*dp;
+   if(p){x.beginPath();x.arc(p.x,p.y,12*dp,0,7);x.stroke()}
+   let dx,dy;if(p){dx=p.x-W/2;dy=p.y-H/2}else{dx=1;dy=0}const L=Math.hypot(dx,dy)||1,m=Math.min(L,Math.min(W,H)*.45);
+   x.beginPath();x.setLineDash([8*dp,6*dp]);x.moveTo(W/2,H/2);x.lineTo(W/2+dx/L*m,H/2+dy/L*m);x.stroke();x.setLineDash([]);
+   const dA=wr(t.az-c.az),dL=t.alt-c.alt;$("info").innerHTML=`<b>${t.ml?t.ml+" · ":""}${t.n||"നക്ഷത്രം"}${t.n2?" ("+t.n2+")":""}</b>${t.t?" · "+TY[t.t]:""}${t.k===0?" · mag "+t.mg:""} &nbsp; ഉയരം ${t.alt.toFixed(1)}° · ദിശ ${t.az.toFixed(1)}°`+(t.alt<0?" <span style='color:#f43f5e'>(ചക്രവാളത്തിന് താഴെ)</span>":"")+`<div id="dd">ഉയരം ${dL>=0?"+":""}${dL.toFixed(1)}° ${Math.abs(dL)<.3?"✓":dL>0?"↑ മുകളിലേക്ക്":"↓ താഴേക്ക്"} &nbsp; ദിശ ${dA>=0?"+":""}${dA.toFixed(1)}° ${Math.abs(dA)<.3?"✓":dA>0?"→ വലത്":"← ഇടത്"}</div>`}
+ x.strokeStyle=st.aligned?"#22c55e":"#94a3b8";x.lineWidth=1.5*dp;const R=14*dp;x.beginPath();x.moveTo(W/2-R*2,H/2);x.lineTo(W/2-R/2,H/2);x.moveTo(W/2+R/2,H/2);x.lineTo(W/2+R*2,H/2);x.moveTo(W/2,H/2-R*2);x.lineTo(W/2,H/2-R/2);x.moveTo(W/2,H/2+R/2);x.lineTo(W/2,H/2+R*2);x.stroke();x.beginPath();x.arc(W/2,H/2,R,0,7);x.stroke();
+ $("alignBtn").textContent=st.mode=="pick"?"തൊടുക…":st.mode=="wait"?"⏱ "+st.cnt:st.aligned?"◎ ✓":"◎ ✗ അലൈൻ";
+ requestAnimationFrame(draw)}
+// ---- ഇടപെടൽ ----
+function msg(t,ms){const m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(msg.t);if(ms)msg.t=setTimeout(()=>m.style.display="none",ms)}
+function pick(px,py){let b=null,bd=40*devicePixelRatio;for(const h of st.hit||[]){const d=Math.hypot(h.p.x-px,h.p.y-py);if(d<bd){bd=d;b=h.o}}return b}
+let drag=null,moved=0;
+cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};moved=0});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(st.manual&&moved>6){const f=st.fov/innerWidth;st.man.az=rev(st.man.az-dx*f);st.man.alt=Math.max(-90,Math.min(90,st.man.alt+dy*f))}drag={x:e.clientX,y:e.clientY}});
+cv.addEventListener("pointerup",e=>{drag=null;if(moved>6)return;const o=pick(e.clientX*devicePixelRatio,e.clientY*devicePixelRatio);if(!o)return;
+ if(st.mode=="pick"){startAlign(o)}else{st.tgt=o;$("s").value=""}});
+function startAlign(o){st.mode="wait";st.alStar=o;st.cnt=3;msg((o.ml||o.n)+" — 3 സെക്കൻഡ് അനങ്ങാതെ",0);const iv=setInterval(()=>{st.cnt--;if(st.cnt<=0){clearInterval(iv);const s=st.manual||!st.sens?st.man:st.sens,t=o;st.off={az:wr(t.az-s.az),alt:t.alt-s.alt};st.aligned=true;st.mode="idle";msg("അലൈൻഡ് ✓",1200)}},1000)}
+$("alignBtn").onclick=()=>{if(st.mode=="idle"){if(!st.sens&&!st.manual)msg("സെൻസർ ഇല്ല — ✋ ഉപയോഗിക്കുക",1800);st.mode="pick";msg("അലൈൻ ചെയ്യാനുള്ള നക്ഷത്രത്തിൽ തൊടുക",2500)}else{st.mode="idle";msg("",1)}};
+const setF=v=>{st.fov=Math.max(2,Math.min(120,v));$("fov").textContent=Math.round(st.fov)+"°"};
+$("fm").onclick=()=>setF(st.fov*1.4);$("fp").onclick=()=>setF(st.fov/1.4);
+$("hand").onclick=function(){st.manual=!st.manual;this.classList.toggle("on",st.manual);if(st.manual&&st.sens)st.man={az:cur().az,alt:cur().alt},st.off={az:0,alt:0};msg(st.manual?"മാനുവൽ: സ്ക്രീൻ വലിച്ച് തിരിക്കുക":"സെൻസർ മോഡ്",1500)};
+$("gear").onclick=()=>{const s=$("set");s.style.display=s.style.display=="block"?"none":"block"};
+$("hman").onclick=()=>{$("help").style.display="none";$("manWin").style.display="flex"};$("manX").onclick=()=>$("manWin").style.display="none";$("q").onclick=()=>$("help").style.display="flex";$("hok").onclick=()=>{$("help").style.display="none";localStorage.setItem("as_help","1")};
+if(localStorage.getItem("as_help"))$("help").style.display="none";
+const bump=(id,key,d,mn,mx)=>{$(id).onclick=()=>{st[key]=Math.max(mn,Math.min(mx,st[key]+d));$(key=="mag"?"sm":"dm").textContent=st[key];localStorage.setItem("as_"+key,st[key]);refresh()}};
+bump("smm","mag",-.5,0,6);bump("smp","mag",.5,0,6);bump("dmm","dso",-1,3,12);bump("dmp","dso",1,3,12);$("sm").textContent=st.mag;$("dm").textContent=st.dso;
+$("night").onchange=e=>document.documentElement.classList.toggle("night",e.target.checked);
+$("reset").onclick=()=>{st.off={az:0,alt:0};st.aligned=false;st.tgt=null;st.mode="idle";$("info").textContent="ലക്ഷ്യം തിരഞ്ഞെടുക്കാൻ ആകാശത്തിൽ ഒരു വസ്തുവിൽ തൊടുക അല്ലെങ്കിൽ താഴെ തിരയുക."};
+$("sens").onclick=askSens;
+let wl=null;$("wake").onchange=async e=>{try{if(e.target.checked)wl=await navigator.wakeLock.request("screen");else if(wl){wl.release();wl=null}}catch{msg("ലഭ്യമല്ല",1200)}};
+const showLoc=()=>$("loc").textContent=`${loc.src}: ${loc.lat.toFixed(3)}°, ${loc.lon.toFixed(3)}°`;
+$("gps").onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(p=>{loc={lat:p.coords.latitude,lon:p.coords.longitude,src:"GPS"};localStorage.setItem("as_loc",JSON.stringify(loc));showLoc();refresh()},()=>msg("GPS കിട്ടിയില്ല",1500),{enableHighAccuracy:true,timeout:10000});
+const nm=o=>[o.n,o.n2,o.ml].filter(Boolean).join(" ").toLowerCase().replace(/\s+/g,"");
+function lookup(v){v=v.trim().toLowerCase().replace(/\s+/g,"");if(!v)return null;return ALL.find(o=>o.n&&o.n.toLowerCase().replace(/\s+/g,"")==v)||ALL.find(o=>nm(o).includes(v)&&(o.n||o.ml))}
+function find(){const o=lookup($("s").value);if(o){st.tgt=o;$("s").blur()}else msg("കണ്ടില്ല",1200)}
+let WL=(localStorage.getItem("as_wl")||"M41, M47, M44, M45, M42, M31, M13").split(/[,\n]+/).map(s=>s.trim()).filter(Boolean),wi=-1;
+function wlGo(d){if(!WL.length)return;wi=(wi+d+WL.length)%WL.length;const o=lookup(WL[wi]);if(o){st.tgt=o;msg(WL[wi],900)}else msg(WL[wi]+" കണ്ടില്ല",1200)}
+$("wp").onclick=()=>wlGo(-1);$("wn").onclick=()=>wlGo(1);
+$("wedit").onclick=()=>{const v=prompt("കാണേണ്ട വസ്തുക്കളുടെ പട്ടിക (കോമ ഇട്ട്):",WL.join(", "));if(v!==null){WL=v.split(/[,\n]+/).map(s=>s.trim()).filter(Boolean);localStorage.setItem("as_wl",WL.join(", "));wi=-1}};
+document.querySelectorAll("#flt input").forEach(i=>{i.checked=!!FL[i.dataset.f];i.onchange=()=>{FL[i.dataset.f]=i.checked?1:0;localStorage.setItem("as_fl",JSON.stringify(FL))}});
+$("go").onclick=find;$("s").addEventListener("keydown",e=>e.key=="Enter"&&find());
+// തുടക്കം
+refresh();setInterval(refresh,5000);showLoc();
+$("dl").innerHTML=ALL.filter(o=>o.k>1||(o.n&&(o.k===1||o.mg<3.5))).map(o=>`<option value="${o.n}">${o.ml||o.n2||""}</option>`).join("");
+if(typeof DeviceOrientationEvent!=="undefined"&&!DeviceOrientationEvent.requestPermission)startSens();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+draw();
+</script></body></html>
