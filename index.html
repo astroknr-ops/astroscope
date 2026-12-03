@@ -25,8 +25,26 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
 #help h2{color:var(--g);font-size:17px;margin-bottom:6px}#help li{margin:3px 0 3px 18px}#help small{color:var(--m)}
 #manWin{position:fixed;inset:0;z-index:12;background:rgba(2,6,23,.85);align-items:center;justify-content:center}#manWin .box{position:relative;max-width:min(94vw,520px);max-height:90vh;overflow:auto;padding:16px 18px;user-select:text;-webkit-user-select:text}#manWin h2{color:var(--g);font-size:17px;margin:0 28px 8px 0}#manWin h3{color:var(--a);font-size:14px;margin:10px 0 4px}#manWin li{margin:3px 0 3px 18px}#manWin code{color:var(--g)}#set{position:fixed;right:8px;top:calc(56px + env(safe-area-inset-top,0px));z-index:7;display:none;width:250px}
 #set label{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:5px 0}
+
+#appHead{position:fixed;top:0;left:0;right:0;z-index:4;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;text-align:center;pointer-events:none;background:linear-gradient(to bottom,rgba(5,8,17,.92),rgba(5,8,17,0))}
+#appHead h1{font-size:17px;letter-spacing:.2em;color:var(--a);line-height:1.25;font-family:system-ui,-apple-system,sans-serif}
+#appHead small{display:block;font-size:10.5px;color:var(--m);line-height:1.4}
+#top{top:calc(52px + env(safe-area-inset-top,0px))}
+#set{top:calc(100px + env(safe-area-inset-top,0px))}
+#alignWin{position:fixed;inset:0;z-index:11;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,.75)}
+#alignWin .ab{width:min(94vw,460px);max-height:86vh;display:flex;flex-direction:column;border-radius:14px;background:var(--p);border:1px solid var(--b);color:var(--t);font-size:13px;line-height:1.7}
+#alignWin .ah{flex:none;padding:10px 14px;border-bottom:1px solid var(--b);font-weight:700;color:var(--g);display:flex;justify-content:space-between;align-items:center;gap:8px}
+#alignWin .as{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 16px 16px}
+#alignWin .stp{display:flex;gap:10px;margin:12px 0}
+#alignWin .stp .n{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(56,189,248,.2);color:var(--a);text-align:center;font-weight:700;font-size:12px;line-height:24px}
+#alignWin .stp b{color:var(--g);display:block}
+#alignWin .warn{background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.5);padding:8px 10px;border-radius:10px;color:#fecaca;margin:8px 0}
+#alignWin .tg{background:rgba(56,189,248,.08);border:1px solid var(--b);padding:8px 10px;border-radius:10px;margin:8px 0}
+#alignWin .tg button{display:block;width:100%;text-align:left;margin-top:5px;padding:8px 10px;white-space:normal}
+#alignWin .mut{color:var(--m);font-size:12px}
 </style></head><body>
 <canvas id="c"></canvas>
+<div id="appHead"><h1>ASTROSCOPE</h1><small>ആസ്ട്രോ കേരള / കണ്ണൂരിനു വേണ്ടി പ്രഭാകരൻ കോവൂർ നിർമ്മിച്ചത്</small></div>
 <div class="bar" id="top">
  <button id="alignBtn">◎ അലൈൻ</button><button id="fm">−</button><span class="box" id="fov" style="padding:6px 9px">60°</span><button id="fp">+</button>
  <button id="wp">&lt;</button><button id="wn">&gt;</button><span style="flex:1"></span><button id="hand" title="കൈ / കോമ്പസ്">✋</button><button id="gear">⚙</button><button id="q">❓</button>
@@ -220,4 +238,87 @@ $("dl").innerHTML=ALL.filter(o=>o.k>1||(o.n&&(o.k===1||o.mg<3.5))).map(o=>`<opti
 if(typeof DeviceOrientationEvent!=="undefined"&&!DeviceOrientationEvent.requestPermission)startSens();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
 draw();
+
+// ===== ടെലിസ്കോപ്പ് അലൈൻമെന്റ് ഗൈഡ് (ഒരിക്കൽ മാത്രം) =====
+(function(){
+  const KEY="as_tel_align";
+  const getA=()=>{ try{ return localStorage.getItem(KEY); }catch{ return null; } };
+  const setA=v=>{ try{ localStorage.setItem(KEY,v); }catch{} };
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const DIRN=["വടക്ക്","വടക്ക്-കിഴക്ക്","കിഴക്ക്","തെക്ക്-കിഴക്ക്","തെക്ക്","തെക്ക്-പടിഞ്ഞാറ്","പടിഞ്ഞാറ്","വടക്ക്-പടിഞ്ഞാറ്"];
+  const w=document.createElement("div"); w.id="alignWin";
+  w.innerHTML='<div class="ab"><div class="ah"><span>🔭 ടെലിസ്കോപ്പ് അലൈൻമെന്റ്</span><button id="alX" style="padding:2px 9px">✕</button></div><div class="as" id="alBody"></div></div>';
+  document.body.appendChild(w);
+  const body=$("alBody"), close=()=>{ w.style.display="none"; };
+  $("alX").onclick=close; w.addEventListener("click",e=>{ if(e.target===w) close(); });
+
+  const STEPS=[
+    ["സ്ഥലം ഒരുക്കുക","മരങ്ങളോ കെട്ടിടങ്ങളോ തടസ്സമില്ലാത്ത, തുറന്ന സ്ഥലം തിരഞ്ഞെടുക്കുക. നിരപ്പായ ഉറച്ച നിലത്ത് ട്രൈപോഡ് / മൗണ്ട് വെക്കുക, കാലുകളുടെ ലോക്ക് മുറുക്കുക. ടെലിസ്കോപ്പിൽ തൊട്ടാൽ അത് ആടരുത്."],
+    ["ഫോൺ തയ്യാറാക്കുക","ഫോൺ ടെലിസ്കോപ്പിൽ ഘടിപ്പിക്കുന്നതിന് മുമ്പ്: ⚙ → \"📍 എടുക്കുക\" അമർത്തി സ്ഥലം (GPS) എടുക്കുക. ഫോണിലെ സമയവും തീയതിയും ശരിയാണെന്ന് ഉറപ്പാക്കുക. ഐഫോൺ ആണെങ്കിൽ ⚙ → \"സെൻസർ അനുമതി നൽകുക\" അമർത്തുക. ഫോൺ \"8\" പോലെ വീശി കോമ്പസ് ശരിയാക്കുക. കാന്തം, ലോഹ വസ്തുക്കൾ എന്നിവയിൽ നിന്ന് അകറ്റി പിടിക്കുക."],
+    ["ലക്ഷ്യം (ഒരു പരിചിത വസ്തു) തിരഞ്ഞെടുക്കുക","ഒരു തെളിഞ്ഞ, പരിചയമുള്ള വസ്തു വേണം. ഏറ്റവും എളുപ്പം ചന്ദ്രൻ ആണ്. ചന്ദ്രൻ ഇല്ലെങ്കിൽ ശുക്രൻ, വ്യാഴം പോലുള്ള വളരെ തെളിഞ്ഞ ഗ്രഹം തിരഞ്ഞെടുക്കുക (ഗ്രഹങ്ങൾ മിന്നാതെ സ്ഥിരമായി തിളങ്ങും, നക്ഷത്രങ്ങൾ മിന്നും). അതുമല്ലെങ്കിൽ ഏറ്റവും തെളിഞ്ഞ ഒരു നക്ഷത്രം (ഉദാ. സിറിയസ്). ഇപ്പോൾ ആകാശത്തുള്ളവ മുകളിലെ പട്ടികയിൽ കാണാം."],
+    ["വെറും കണ്ണ് കൊണ്ട് കണ്ടെത്തുക","ടെലിസ്കോപ്പിലൂടെ നോക്കുന്നതിന് മുമ്പ്, ആദ്യം വെറും കണ്ണ് കൊണ്ട് ആകാശത്ത് ആ വസ്തുവിനെ കണ്ടെത്തുക. മുകളിലെ പട്ടികയിലെ ബട്ടൺ അമർത്തിയാൽ ആപ്പ് അതിന്റെ ഉയരവും ദിശയും കാണിക്കും. ചക്രവാളത്തിൽ നിന്നുള്ള ഉയരം ഊഹിക്കാൻ: കൈ നീട്ടിപ്പിടിച്ച മുഷ്ടി ഏകദേശം 10° ആണ്."],
+    ["ടെലിസ്കോപ്പ് ഏകദേശം ചൂണ്ടുക","മൗണ്ടിലെ ലോക്ക് / ക്ലച്ച് അയച്ച്, ടെലിസ്കോപ്പിന്റെ ട്യൂബിന് മുകളിലൂടെ (ഐപീസിലൂടെ അല്ല) നോക്കി ആ വസ്തുവിന് നേരെ ഏകദേശം ചൂണ്ടുക."],
+    ["ഫൈൻഡറിൽ കണ്ടെത്തുക","ടെലിസ്കോപ്പിന് മുകളിലുള്ള ചെറിയ ഫൈൻഡർ (ചെറിയ ദൂരദർശിനി, അല്ലെങ്കിൽ ചുവന്ന ഡോട്ട് കാണിക്കുന്ന കാഴ്ച) വഴി നോക്കി, വസ്തുവിനെ അതിന്റെ നടുവിൽ (ക്രോസ് അടയാളം / ചുവന്ന ഡോട്ട്) കൊണ്ടുവരിക."],
+    ["ഐപീസിൽ നോക്കുക (കുറഞ്ഞ മാഗ്നിഫിക്കേഷൻ)","ഏറ്റവും വലിയ നമ്പർ (ഉദാ. 25 mm) എഴുതിയ ഐപീസ് ഇടുക. ഇതിന് മാഗ്നിഫിക്കേഷൻ ഏറ്റവും കുറവും കാഴ്ച ഏറ്റവും വിശാലവും ആയിരിക്കും. ഫോക്കസ് നോബ് സാവധാനം തിരിച്ച് ദൃശ്യം തെളിയിക്കുക. വസ്തു കണ്ടില്ലെങ്കിൽ ടെലിസ്കോപ്പ് വളരെ സാവധാനം ചുറ്റും നീക്കി നോക്കുക."],
+    ["ടെലിസ്കോപ്പിൽ സെന്റർ ആക്കുക","വസ്തുവിനെ ഐപീസിന്റെ കൃത്യം നടുവിൽ വരുത്തി, മൗണ്ടിന്റെ ലോക്ക് മുറുക്കുക. ഭൂമി കറങ്ങുന്നതിനാൽ വസ്തു സാവധാനം നീങ്ങിപ്പോകും, ഇടയ്ക്ക് വീണ്ടും നടുവിലാക്കുക."],
+    ["ഫൈൻഡർ ശരിയാക്കുക","ടെലിസ്കോപ്പ് ഇളകാതെ ഇരിക്കുമ്പോൾ ഫൈൻഡറിലൂടെ നോക്കുക. വസ്തു ഫൈൻഡറിന്റെ നടുവിൽ അല്ലെങ്കിൽ, ഫൈൻഡറിലെ അഡ്ജസ്റ്റ്മെന്റ് സ്ക്രൂകൾ (2 അല്ലെങ്കിൽ 3 എണ്ണം) തിരിച്ച് ക്രോസ് / ചുവന്ന ഡോട്ട് ആ വസ്തുവിൽ എത്തിക്കുക. ഈ സമയം ടെലിസ്കോപ്പ് തൊടരുത്, ഫൈൻഡർ സ്ക്രൂ മാത്രം തിരിക്കുക."],
+    ["ഒന്നുകൂടി പരിശോധിക്കുക","ടെലിസ്കോപ്പ് മറ്റൊരു ദിശയിലേക്ക് തിരിച്ച ശേഷം, വീണ്ടും ഒരു തെളിഞ്ഞ വസ്തുവിനെ ഫൈൻഡറിന്റെ നടുവിൽ കൊണ്ടുവരിക. ഐപീസിലും അതേ വസ്തു നടുവിൽ കണ്ടാൽ ഫൈൻഡർ ശരിയായി അലൈൻ ആയി. ഇതാണ് ടെലിസ്കോപ്പ് അലൈൻമെന്റ്."],
+    ["ഫോൺ ഘടിപ്പിക്കുക","ഇനി ടെലിസ്കോപ്പ് ഒരു വസ്തുവിൽ കൃത്യമായി ചൂണ്ടിയ നിലയിൽ, ഫോൺ ഘടിപ്പിക്കുക. ഫോണിന്റെ മുകൾഭാഗം ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലേക്ക് വരണം; സ്ക്രീൻ ട്യൂബിന് സമാന്തരമായി പരന്ന് ഇരിക്കണം, ഫോൺ ഇളകരുത്."],
+    ["ആപ്പിൽ അലൈൻ ചെയ്യുക (◎ അലൈൻ)","ടെലിസ്കോപ്പിൽ ഇപ്പോൾ നടുവിൽ കാണുന്ന അതേ വസ്തുവിനെ ഉപയോഗിക്കുക. ആപ്പിൽ മുകളിലെ <b style='display:inline'>◎ അലൈൻ</b> അമർത്തി, സ്ക്രീനിൽ ആ വസ്തുവിൽ തൊടുക. 3 സെക്കൻഡ് ടെലിസ്കോപ്പ് അനങ്ങാതെ നിർത്തുക. \"അലൈൻഡ് ✓\" കാണിക്കും; ബട്ടൺ \"◎ ✓\" ആകും."],
+    ["പൂർത്തിയായി","ഇത്രയും ചെയ്താൽ ടെലിസ്കോപ്പ് അലൈൻമെന്റ് കഴിഞ്ഞു, ഇത് ഇനി ആവർത്തിക്കേണ്ടതില്ല. ഫൈൻഡർ ഇളകുകയോ ടെലിസ്കോപ്പിൽ ഇടിക്കുകയോ ചെയ്താൽ മാത്രം വീണ്ടും ചെയ്യുക. എന്നാൽ ആപ്പിലെ ◎ അലൈൻ ഓരോ പുതിയ ലക്ഷ്യത്തിനും മുമ്പ് വീണ്ടും ചെയ്യണം (ഫോണിലെ ഗൈറോ പതുക്കെ തെറ്റും). ഈ ഗൈഡ് വീണ്ടും കാണാൻ ⚙ ക്രമീകരണത്തിൽ \"ടെലിസ്കോപ്പ് അലൈൻമെന്റ് ഗൈഡ്\" അമർത്തുക."]
+  ];
+
+  function targetsHTML(){
+    const get=n=>PL.find(p=>p.n===n), sun=get("Sun"), day=sun&&sun.alt>-6;
+    const out=["Moon","Venus","Jupiter","Saturn","Mars"].map(get).filter(o=>o&&o.alt>10);
+    let h='<b style="color:var(--g)">ഇപ്പോൾ ആകാശത്ത് കാണാവുന്ന ലക്ഷ്യങ്ങൾ</b>';
+    if(day) h+='<div class="warn" style="margin-top:6px">☀ ഇപ്പോൾ പകലാണ്. സൂര്യനെ ഒരിക്കലും ടെലിസ്കോപ്പിലൂടെയോ ഫൈൻഡറിലൂടെയോ നോക്കരുത്. കാഴ്ച എന്നെന്നേക്കുമായി നഷ്ടപ്പെടാം.</div>';
+    if(out.length){
+      h+='<div class="mut">ബട്ടൺ അമർത്തിയാൽ ആപ്പ് ആ വസ്തുവിനെ ലക്ഷ്യമായി (ചുവപ്പ് വൃത്തം) കാണിക്കും.</div>';
+      out.forEach((o,i)=>{ h+='<button data-n="'+o.n+'">'+(o.n==="Moon"?"🌙 ":"🪐 ")+esc(o.ml)+" — "+o.alt.toFixed(0)+"° ഉയരം, "+DIRN[Math.round(o.az/45)%8]+'</button>'; });
+    } else h+='<div class="mut" style="margin-top:4px">ഇപ്പോൾ ചന്ദ്രനെയോ തെളിഞ്ഞ ഗ്രഹത്തെയോ ആകാശത്ത് കാണാനില്ല. ഏറ്റവും തെളിഞ്ഞ ഒരു നക്ഷത്രം (ഉദാ. സിറിയസ്) ഉപയോഗിക്കാം; താഴെ തിരയൽ പെട്ടിയിൽ പേര് എഴുതി ദിശ നോക്കാം.</div>';
+    return h;
+  }
+  function fillTargets(){
+    const box=$("alTargets"); if(!box) return; box.innerHTML=targetsHTML();
+    box.querySelectorAll("button[data-n]").forEach(bt=>bt.onclick=()=>{
+      const o=PL.find(p=>p.n===bt.dataset.n); if(!o) return;
+      st.tgt=o; if(st.manual) st.man={az:o.az,alt:o.alt};
+      close(); msg((o.ml||o.n)+" — ലക്ഷ്യമാക്കി",1800);
+    });
+  }
+  function showAsk(){
+    body.innerHTML='<p style="font-size:15px;font-weight:600">നിങ്ങളുടെ ടെലിസ്കോപ്പ് അലൈൻമെന്റ് ചെയ്തോ?</p><p class="mut">ടെലിസ്കോപ്പിന്റെ ഫൈൻഡറും മെയിൻ ടെലിസ്കോപ്പും ഒരേ ദിശയിൽ ഒത്തുപോകാൻ ഇത് ഒരിക്കൽ മാത്രം ചെയ്താൽ മതി.</p><div style="display:flex;gap:8px;margin-top:14px"><button id="alYes" class="on" style="flex:1;padding:12px 6px">അതെ, ചെയ്തു</button><button id="alNo" style="flex:1;padding:12px 6px">ഇല്ല, ചെയ്തിട്ടില്ല</button></div>';
+    $("alYes").onclick=()=>{ setA("yes"); close(); };
+    $("alNo").onclick=showSteps;
+  }
+  function showSteps(){
+    let h='<p class="mut">ആസ്ട്രോണമി അറിയാത്തവർക്കും ചെയ്യാവുന്ന രീതിയിൽ ഓരോ ഘട്ടമായി താഴേക്ക് സ്ക്രോൾ ചെയ്ത് വായിക്കുക.</p>';
+    h+='<div class="warn">⚠ സൂര്യനെ ഒരിക്കലും ടെലിസ്കോപ്പിലൂടെയോ ഫൈൻഡറിലൂടെയോ നോക്കരുത്. അലൈൻമെന്റ് രാത്രിയിൽ ചന്ദ്രൻ / ഗ്രഹം / നക്ഷത്രം ഉപയോഗിച്ച് ചെയ്യുക.</div>';
+    h+='<div class="tg" id="alTargets"></div>';
+    STEPS.forEach((t,i)=>{ h+='<div class="stp"><div class="n">'+(i+1)+'</div><div><b>'+t[0]+'</b>'+t[1]+'</div></div>'; });
+    h+='<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button id="alDone" class="on" style="flex:1;padding:12px 8px">✔ അലൈൻമെന്റ് കഴിഞ്ഞു</button><button id="alLater" style="flex:1;padding:12px 8px">പിന്നീട് ചെയ്യാം</button></div>';
+    body.innerHTML=h; body.scrollTop=0; fillTargets();
+    $("alDone").onclick=()=>{ setA("yes"); close(); msg("ശരി, ഇനി ഇത് ചോദിക്കില്ല",1800); };
+    $("alLater").onclick=close;
+  }
+  const open=mode=>{ w.style.display="flex"; if(mode==="ask") showAsk(); else showSteps(); };
+  setInterval(()=>{ if(w.style.display==="flex"&&$("alTargets")) fillTargets(); },30000);
+
+  // വീണ്ടും തുറക്കാൻ: ⚙ ക്രമീകരണത്തിലും സഹായ വിൻഡോയിലും ബട്ടൺ
+  const gb=document.createElement("button"); gb.id="alGuideBtn"; gb.textContent="🔭 ടെലിസ്കോപ്പ് അലൈൻമെന്റ് ഗൈഡ്"; gb.style.cssText="width:100%;margin-top:6px";
+  gb.onclick=()=>{ $("set").style.display="none"; open("steps"); };
+  $("set").appendChild(gb);
+  const hb=document.createElement("button"); hb.textContent="🔭 അലൈൻമെന്റ് ഗൈഡ്";
+  hb.onclick=()=>{ $("help").style.display="none"; open("steps"); };
+  $("hman").insertAdjacentElement("afterend",hb);
+
+  // ആദ്യം: സഹായ വിൻഡോ / മാന്വൽ അടഞ്ഞ ശേഷം, അലൈൻമെന്റ് ചെയ്തിട്ടില്ലെങ്കിൽ മാത്രം ചോദിക്കും
+  const whenClosed=(el,cb)=>{
+    if(getComputedStyle(el).display==="none") return cb();
+    const mo=new MutationObserver(()=>{ if(getComputedStyle(el).display==="none"){ mo.disconnect(); cb(); } });
+    mo.observe(el,{attributes:true,attributeFilter:["style"]});
+  };
+  if(getA()!=="yes") whenClosed($("help"),()=>whenClosed($("manWin"),()=>setTimeout(()=>{ if(getA()!=="yes") open("ask"); },400)));
+})();
 </script></body></html>
