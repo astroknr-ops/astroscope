@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>ലേസർ ഗൈഡ് — ASTROSCOPE</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none;font-family:sans-serif}
+#line{position:fixed;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,40,40,.55)}
+.dot{position:fixed;left:50%;width:22px;height:22px;margin-left:-11px;margin-top:-11px;border-radius:50%;background:#ff1f1f;box-shadow:0 0 14px 5px rgba(255,31,31,.7)}
+#d1{top:12%}
+#d2{top:88%}
+#msg{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:rgba(255,120,120,.55);font-size:13px;padding:0 24px;pointer-events:none;line-height:1.7}
+#msg span{display:inline-block;background:rgba(0,0,0,.7);padding:4px 10px;border-radius:8px}
+#back{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));color:#ff6b6b;border:1px solid rgba(255,107,107,.5);border-radius:8px;padding:6px 12px;font-size:14px;text-decoration:none;background:rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+<a id="back" href="index.html">← ആപ്പ്</a>
+<div id="line"></div>
+<div class="dot" id="d1"></div>
+<div class="dot" id="d2"></div>
+<div id="msg"><span>ഫോൺ ടെലിസ്കോപ്പിന് സമാന്തരമായി ഉറപ്പിക്കുക.<br>മുകളിലെയും താഴത്തെയും ചുവന്ന ഡോട്ടുകൾ ചേർത്ത് ലക്ഷ്യത്തിലേക്ക് നോക്കുക.<br>ലേസർ ആകാശത്തേക്കോ വിമാനത്തിലേക്കോ ആളുകളുടെ നേരെയോ അടിക്കരുത്.</span></div>
+</body>
+</html>
