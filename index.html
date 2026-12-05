@@ -60,7 +60,6 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
  <button id="wedit" style="width:100%">📋 കാണേണ്ട വസ്തുക്കളുടെ പട്ടിക മാറ്റുക</button>
  <button id="reset" style="width:100%;margin-top:6px">↻ അലൈൻമെന്റ് / ലക്ഷ്യം ഒഴിവാക്കുക</button>
  <button id="sens" style="width:100%;margin-top:6px">സെൻസർ അനുമതി നൽകുക</button>
- <button id="laserBtn" style="width:100%;margin-top:6px" onclick="location.href='laser.html'">🔴 ലേസർ ടെസ്റ്റ്</button>
 </div>
 <div id="msg"></div>
 <div class="bar" id="bot">
@@ -149,9 +148,9 @@ function bodies(t){const d=jd(t)-2451543.5,sn=sunPos(d),out=[];
   const e=eq(xh+sn.x,yh+sn.y,zh+(la?r*S(la):0),d);out.push({n:k,ml:ML[k],k:2,...e,mg:0})}
  // ചന്ദ്രൻ
  const N=125.1228-0.0529538083*d,i=5.1454,w=318.0634+0.1643573223*d,Mm=rev(115.3654+13.0649929509*d),mo=kep(N,i,w,60.2666,0.0549,Mm);
- const Lm=N+w+Mm,Ls=sn.l,D2=Lm-Ls,F=Lm-N,Ms2=sn.M;let ml=mo.l;let mr=mo.r;
+ const Lm=N+w+Mm,Ls=282.9404+4.70935e-5*d+sn.M,D2=Lm-Ls,F=Lm-N,Ms2=sn.M;const ux=mo.r*(C(N)*C(mo.l)-S(N)*S(mo.l)*C(i)),uy=mo.r*(S(N)*C(mo.l)+C(N)*S(mo.l)*C(i)),uz=mo.r*S(mo.l)*S(i);let ml=Math.atan2(uy,ux)/D,mla0=Math.atan2(uz,Math.hypot(ux,uy))/D;let mr=mo.r;
  ml+=-1.274*S(Mm-2*D2)+0.658*S(2*D2)-0.186*S(Ms2)-0.059*S(2*Mm-2*D2)-0.057*S(Mm-2*D2+Ms2)+0.053*S(Mm+2*D2)+0.046*S(2*D2-Ms2)+0.041*S(Mm-Ms2)-0.035*S(D2)-0.031*S(Mm+Ms2)-0.015*S(2*F-2*D2)+0.011*S(Mm-4*D2);
- const mla=-0.173*S(F-2*D2)-0.055*S(Mm-F-2*D2)-0.046*S(Mm+F-2*D2)+0.033*S(F+2*D2)+0.017*S(2*Mm+F);mr+=-0.58*C(Mm-2*D2)-0.46*C(2*D2);
+ const mla=mla0-0.173*S(F-2*D2)-0.055*S(Mm-F-2*D2)-0.046*S(Mm+F-2*D2)+0.033*S(F+2*D2)+0.017*S(2*Mm+F);mr+=-0.58*C(Mm-2*D2)-0.46*C(2*D2);
  const xm=mr*C(ml)*C(mla),ym=mr*S(ml)*C(mla),zm=mr*S(mla);const em=eq(xm,ym,zm,d);out.push({n:"Moon",ml:ML.Moon,k:2,...em,mg:0,par:Math.asin(1/mr)/D});
  const es=eq(sn.x,sn.y,0,d);out.push({n:"Sun",ml:ML.Sun,k:3,...es,mg:0});return out}
 // ---- സ്ഥാനം/സമയം ----
