@@ -151,8 +151,8 @@ function bodies(t){const d=jd(t)-2451543.5,sn=sunPos(d),out=[];
  const Lm=N+w+Mm,Ls=282.9404+4.70935e-5*d+sn.M,D2=Lm-Ls,F=Lm-N,Ms2=sn.M;const ux=mo.r*(C(N)*C(mo.l)-S(N)*S(mo.l)*C(i)),uy=mo.r*(S(N)*C(mo.l)+C(N)*S(mo.l)*C(i)),uz=mo.r*S(mo.l)*S(i);let ml=Math.atan2(uy,ux)/D,mla0=Math.atan2(uz,Math.hypot(ux,uy))/D;let mr=mo.r;
  ml+=-1.274*S(Mm-2*D2)+0.658*S(2*D2)-0.186*S(Ms2)-0.059*S(2*Mm-2*D2)-0.057*S(Mm-2*D2+Ms2)+0.053*S(Mm+2*D2)+0.046*S(2*D2-Ms2)+0.041*S(Mm-Ms2)-0.035*S(D2)-0.031*S(Mm+Ms2)-0.015*S(2*F-2*D2)+0.011*S(Mm-4*D2);
  const mla=mla0-0.173*S(F-2*D2)-0.055*S(Mm-F-2*D2)-0.046*S(Mm+F-2*D2)+0.033*S(F+2*D2)+0.017*S(2*Mm+F);mr+=-0.58*C(Mm-2*D2)-0.46*C(2*D2);
- const xm=mr*C(ml)*C(mla),ym=mr*S(ml)*C(mla),zm=mr*S(mla);const em=eq(xm,ym,zm,d);out.push({n:"Moon",ml:ML.Moon,k:2,...em,mg:0,par:Math.asin(1/mr)/D});
- const es=eq(sn.x,sn.y,0,d);out.push({n:"Sun",ml:ML.Sun,k:3,...es,mg:0});return out}
+ const xm=mr*C(ml)*C(mla),ym=mr*S(ml)*C(mla),zm=mr*S(mla);const em=eq(xm,ym,zm,d);out.push({n:"Moon",ml:ML.Moon,k:2,...em,mg:0,par:Math.asin(1/mr)/D,ar:Math.asin(0.2725/mr)/D});
+ const es=eq(sn.x,sn.y,0,d);out.push({n:"Sun",ml:ML.Sun,k:3,...es,mg:0,ar:Math.asin(0.0046524/Math.hypot(sn.x,sn.y))/D});return out}
 // ---- സ്ഥാനം/സമയം ----
 let loc=JSON.parse(localStorage.getItem("as_loc")||"null")||{lat:11.963728,lon:75.511058,src:"കോവൂർ, കണ്ണൂർ (സ്ഥിരം)"};
 let st={mag:+(localStorage.getItem("as_mag")||4),dso:+(localStorage.getItem("as_dso")||8),fov:60,manual:false,man:{az:180,alt:45},sens:null,off:{az:0,alt:0},aligned:false,mode:"idle",tgt:null,cnt:0,alStar:null};
@@ -161,7 +161,7 @@ function horiz(o,gmst){const H=(gmst+loc.lon-o.ra)*D,f=loc.lat*D,d=o.de*D;const 
 let OBJ=ALL,CLN=[];
 function refresh(){const t=Date.now(),J=jd(t),T=(J-2451545)/365.25,gm=rev(280.46061837+360.98564736629*(J-2451545)),bd=bodies(t);
  for(const o of ALL){if(o.k===0||o.k===1){const p=prec(o,T),h=horiz(p,gm);o.az=h.az;o.alt=h.alt}}
- for(const b of bd){const o=PL.find(p=>p.n===b.n),h=horiz(b,gm);o.ra=b.ra;o.de=b.de;o.az=h.az;o.alt=h.alt}
+ for(const b of bd){const o=PL.find(p=>p.n===b.n),h=horiz(b,gm);o.ra=b.ra;o.de=b.de;o.az=h.az;o.alt=h.alt;o.ar=b.ar}
  CLN=LN.map(l=>{const a=horiz(prec(l.a,T),gm),b=horiz(prec(l.b,T),gm);return{a,b}});
  CN.forEach(c=>{const h=horiz(prec(c,T),gm);c.az=h.az;c.alt=h.alt});}
 // ---- സെൻസർ ----
@@ -185,7 +185,7 @@ function draw(){const c=cur(),dp=devicePixelRatio;k=(W/2)/Math.tan(st.fov/2*D);x
  if(FL.cn&&st.fov>25){x.fillStyle="rgba(250,204,21,.7)";x.textAlign="center";for(const q of CN){if(q.alt<0)continue;const p=proj(q,c);if(p)x.fillText(q.ml?(q.ml.includes("(")?q.ml:q.ml+" · "+q.n):q.n,p.x,p.y)}x.textAlign="left"}
  st.hit=[];
  for(const o of ALL){if(o.alt<-2)continue;if(o.k===0&&o.mg>st.mag)continue;if(o.k===1&&(o.mg>st.dso||!FL[o.t]))continue;const p=proj(o,c);if(!p||p.x<-20||p.x>W+20||p.y<-20||p.y>H+20)continue;let r,col;
-  if(o.k===0){r=Math.max(1,(5.2-o.mg)*1.25)*dp;col="#fff"}else if(o.k===1){r=Math.max(5,Math.min(14,(o.sz||5)*k*D/60/dp*.5))*dp;col="#38bdf8"}else{r=(o.n=="Moon"||o.n=="Sun"?9:6)*dp;col="#fbbf24"}
+  if(o.k===0){r=Math.max(1,(5.2-o.mg)*1.25)*dp;col="#fff"}else if(o.k===1){r=Math.max(5,Math.min(14,(o.sz||5)*k*D/60/dp*.5))*dp;col="#38bdf8"}else{r=(o.ar?Math.max(4*dp,k*Math.tan(o.ar*D)):6*dp);col="#fbbf24"}
   x.fillStyle=col;x.strokeStyle=col;x.lineWidth=dp;x.beginPath();
   if(o.k===1){if(o.t=="Ga")x.ellipse(p.x,p.y,r*1.3,r*.7,-.5,0,7);else if(o.t=="Ne")x.rect(p.x-r,p.y-r,2*r,2*r);else{x.arc(p.x,p.y,r,0,7);if(o.t=="Gc"){x.moveTo(p.x-r,p.y);x.lineTo(p.x+r,p.y);x.moveTo(p.x,p.y-r);x.lineTo(p.x,p.y+r)}else x.setLineDash([3*dp,3*dp])}x.stroke();x.setLineDash([])}else{x.arc(p.x,p.y,r,0,7);x.fill()}
   const lab=o.k>1||(o.k===0&&o.n&&FL.nm&&(o.mg<2.6||st.fov<40))||(o.k===1&&(((/^M\d/.test(o.n)||o.n2)&&(o.mg<7||st.fov<25))||st.fov<10));
