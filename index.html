@@ -42,6 +42,13 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
 #alignWin .tg{background:rgba(56,189,248,.08);border:1px solid var(--b);padding:8px 10px;border-radius:10px;margin:8px 0}
 #alignWin .tg button{display:block;width:100%;text-align:left;margin-top:5px;padding:8px 10px;white-space:normal}
 #alignWin .mut{color:var(--m);font-size:12px}
+
+#alw{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:10;display:none;background:var(--p);border:1px solid var(--g);border-radius:16px;padding:14px;max-height:66vh;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:15px;line-height:1.6;box-shadow:0 0 24px rgba(0,0,0,.7);user-select:text;-webkit-user-select:text}
+#alw .alb{display:block;width:100%;padding:13px 12px;font-size:16px;margin-top:8px;border-radius:12px;text-align:left;white-space:normal}
+#alw .alb small{display:block;color:var(--m);font-size:13px;font-weight:400}
+#alw .alb.on small{color:var(--a)}
+#alw .wn{background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.5);padding:8px 10px;border-radius:10px;color:#fecaca;margin:8px 0;font-size:14px}
+#alw .mut{color:var(--m);font-size:13px}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="appHead"><h1>ASTROSCOPE</h1><small>ആസ്ട്രോ കേരള / കണ്ണൂരിനു വേണ്ടി പ്രഭാകരൻ കോവൂർ നിർമ്മിച്ചത്</small></div>
@@ -71,7 +78,7 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
 <div style="text-align:center"><img src="icon-192.png" alt="അസ്ട്രോസ്കോപ്" width="96" height="96"></div><h2>അസ്ട്രോസ്കോപ് — ഉപയോഗിക്കുന്ന വിധം</h2>
 <p>ടെലിസ്കോപ്പിൽ ഫോൺ ഘടിപ്പിച്ച് ഒരു വസ്തുവിൽ നിന്ന് മറ്റൊന്നിലേക്ക് "ഹോപ്പ്" ചെയ്യാനുള്ള വഴികാട്ടി.</p>
 <ul><li>ഫോണിന്റെ <b>മുകൾഭാഗം</b> ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലേക്കും, സ്ക്രീൻ ട്യൂബിന് സമാന്തരമായും ഘടിപ്പിക്കുക.</li>
-<li>ലക്ഷ്യത്തിനടുത്തുള്ള തിളക്കമുള്ള നക്ഷത്രത്തിലേക്ക് ടെലിസ്കോപ്പ് തിരിച്ച് <b>◎ അലൈൻ</b> അമർത്തി ആ നക്ഷത്രത്തിൽ തൊടുക. 3 സെക്കൻഡ് അനങ്ങാതെ നിർത്തുക.</li>
+<li>തെളിഞ്ഞ ഒരു വസ്തുവിലേക്ക് (ചന്ദ്രൻ / ശുക്രൻ / നക്ഷത്രം) ടെലിസ്കോപ്പ് തിരിച്ച് <b>◎ അലൈൻ</b> അമർത്തുക. ആപ്പ് ഘട്ടം ഘട്ടമായി പറഞ്ഞുതരും: വസ്തു തിരഞ്ഞെടുക്കുക → ടെലിസ്കോപ്പിൽ നടുവിൽ ആക്കുക → "അലൈൻ ചെയ്യുക" അമർത്തി 3 സെക്കൻഡ് അനങ്ങാതെ നിർത്തുക.</li>
 <li>ഇനി കാണേണ്ട വസ്തുവിൽ തൊടുക (അല്ലെങ്കിൽ തിരയുക). വരയും താഴത്തെ "ഉയരം / ദിശ" സംഖ്യകളും പൂജ്യത്തോടടുക്കുംവരെ ടെലിസ്കോപ്പ് നീക്കുക.</li>
 <li>ഓരോ പുതിയ ലക്ഷ്യത്തിനും വീണ്ടും അലൈൻ ചെയ്യുക (ഗൈറോ പതുക്കെ തെറ്റും).</li>
 <li>കോമ്പസ് തെറ്റാണെങ്കിൽ ✋ അമർത്തി സ്ക്രീൻ വലിച്ച് ആകാശം തിരിച്ച് അലൈൻ ചെയ്യാം. കോമ്പസ് ശരിയാക്കാൻ ഫോൺ "8" പോലെ വീശുക.</li></ul>
@@ -264,7 +271,7 @@ draw();
     ["ഫൈൻഡർ ശരിയാക്കുക","ടെലിസ്കോപ്പ് ഇളകാതെ ഇരിക്കുമ്പോൾ ഫൈൻഡറിലൂടെ നോക്കുക. വസ്തു ഫൈൻഡറിന്റെ നടുവിൽ അല്ലെങ്കിൽ, ഫൈൻഡറിലെ അഡ്ജസ്റ്റ്മെന്റ് സ്ക്രൂകൾ (2 അല്ലെങ്കിൽ 3 എണ്ണം) തിരിച്ച് ക്രോസ് / ചുവന്ന ഡോട്ട് ആ വസ്തുവിൽ എത്തിക്കുക. ഈ സമയം ടെലിസ്കോപ്പ് തൊടരുത്, ഫൈൻഡർ സ്ക്രൂ മാത്രം തിരിക്കുക."],
     ["ഒന്നുകൂടി പരിശോധിക്കുക","ടെലിസ്കോപ്പ് മറ്റൊരു ദിശയിലേക്ക് തിരിച്ച ശേഷം, വീണ്ടും ഒരു തെളിഞ്ഞ വസ്തുവിനെ ഫൈൻഡറിന്റെ നടുവിൽ കൊണ്ടുവരിക. ഐപീസിലും അതേ വസ്തു നടുവിൽ കണ്ടാൽ ഫൈൻഡർ ശരിയായി അലൈൻ ആയി. ഇതാണ് ടെലിസ്കോപ്പ് അലൈൻമെന്റ്."],
     ["ഫോൺ ഘടിപ്പിക്കുക","ഇനി ടെലിസ്കോപ്പ് ഒരു വസ്തുവിൽ കൃത്യമായി ചൂണ്ടിയ നിലയിൽ, ഫോൺ ഘടിപ്പിക്കുക. ഫോണിന്റെ മുകൾഭാഗം ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലേക്ക് വരണം; സ്ക്രീൻ ട്യൂബിന് സമാന്തരമായി പരന്ന് ഇരിക്കണം, ഫോൺ ഇളകരുത്."],
-    ["ആപ്പിൽ അലൈൻ ചെയ്യുക (◎ അലൈൻ)","ടെലിസ്കോപ്പിൽ ഇപ്പോൾ നടുവിൽ കാണുന്ന അതേ വസ്തുവിനെ ഉപയോഗിക്കുക. ആപ്പിൽ മുകളിലെ <b style='display:inline'>◎ അലൈൻ</b> അമർത്തി, സ്ക്രീനിൽ ആ വസ്തുവിൽ തൊടുക. 3 സെക്കൻഡ് ടെലിസ്കോപ്പ് അനങ്ങാതെ നിർത്തുക. \"അലൈൻഡ് ✓\" കാണിക്കും; ബട്ടൺ \"◎ ✓\" ആകും."],
+    ["ആപ്പിൽ അലൈൻ ചെയ്യുക (◎ അലൈൻ)","ടെലിസ്കോപ്പിൽ ഇപ്പോൾ നടുവിൽ കാണുന്ന അതേ വസ്തുവിനെ ഉപയോഗിക്കുക. ആപ്പിൽ മുകളിലെ <b style='display:inline'>◎ അലൈൻ</b> അമർത്തുക. ആപ്പ് കാണിക്കുന്ന പട്ടികയിൽ നിന്ന് ആ വസ്തു തിരഞ്ഞെടുത്ത്, ടെലിസ്കോപ്പിൽ നടുവിൽ ആയെങ്കിൽ \"അലൈൻ ചെയ്യുക\" അമർത്തി 3 സെക്കൻഡ് അനങ്ങാതെ നിർത്തുക. \"✓ അലൈൻ ചെയ്തു\" കാണിക്കും; ബട്ടൺ \"◎ ✓\" ആകും."],
     ["പൂർത്തിയായി","ഇത്രയും ചെയ്താൽ ടെലിസ്കോപ്പ് അലൈൻമെന്റ് കഴിഞ്ഞു, ഇത് ഇനി ആവർത്തിക്കേണ്ടതില്ല. ഫൈൻഡർ ഇളകുകയോ ടെലിസ്കോപ്പിൽ ഇടിക്കുകയോ ചെയ്താൽ മാത്രം വീണ്ടും ചെയ്യുക. എന്നാൽ ആപ്പിലെ ◎ അലൈൻ ഓരോ പുതിയ ലക്ഷ്യത്തിനും മുമ്പ് വീണ്ടും ചെയ്യണം (ഫോണിലെ ഗൈറോ പതുക്കെ തെറ്റും). ഈ ഗൈഡ് വീണ്ടും കാണാൻ ⚙ ക്രമീകരണത്തിൽ \"ടെലിസ്കോപ്പ് അലൈൻമെന്റ് ഗൈഡ്\" അമർത്തുക."]
   ];
 
@@ -320,5 +327,100 @@ draw();
     mo.observe(el,{attributes:true,attributeFilter:["style"]});
   };
   if(getA()!=="yes") whenClosed($("help"),()=>whenClosed($("manWin"),()=>setTimeout(()=>{ if(getA()!=="yes") open("ask"); },400)));
+})();
+
+// ===== ഫോൺ അലൈൻ വിസാർഡ് (◎ അലൈൻ): ഘട്ടം ഘട്ടമായി, ആകാശത്ത് തൊടേണ്ടതില്ല =====
+(function(){
+  const DIRN=["വടക്ക്","വടക്ക്-കിഴക്ക്","കിഴക്ക്","തെക്ക്-കിഴക്ക്","തെക്ക്","തെക്ക്-പടിഞ്ഞാറ്","പടിഞ്ഞാറ്","വടക്ക്-പടിഞ്ഞാറ്"];
+  const E=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const sheet=document.createElement("div"); sheet.id="alw"; document.body.appendChild(sheet);
+  let timer=null, picked=null;
+  const stop=()=>{ if(timer){ clearInterval(timer); timer=null; } };
+  const close=()=>{ stop(); sheet.style.display="none"; };
+  const name=o=>o.ml?o.ml+" ("+o.n+")":(o.n||"നക്ഷത്രം");
+  const dirTxt=o=>DIRN[Math.round(o.az/45)%8]+" ദിശയിൽ, ചക്രവാളത്തിൽ നിന്ന് "+o.alt.toFixed(0)+"° ഉയരത്തിൽ (ഏകദേശം "+Math.max(1,Math.round(o.alt/10))+" മുഷ്ടി)";
+  const read=()=>st.manual||!st.sens?st.man:st.sens;
+  function show(n,body){
+    sheet.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:var(--g);font-size:16px">◎ ഫോൺ അലൈൻ'+(n?" · ഘട്ടം "+n+" / 3":"")+'</b><button id="alwX" style="padding:4px 12px">✕</button></div>'+body;
+    sheet.style.display="block"; sheet.scrollTop=0; $("alwX").onclick=close;
+  }
+  function cands(day){
+    const out=[];
+    for(const o of PL){ if(o.n==="Sun"||o.n==="Mercury") continue; if(day&&o.n!=="Moon") continue; if(o.alt>15&&o.alt<80) out.push(o); }
+    if(!day) for(const o of ALL){ if(o.k===0&&o.n&&o.mg<=1.6&&o.alt>20&&o.alt<80) out.push(o); }
+    const pri=o=>o.n==="Moon"?-10:o.n==="Venus"?-9:o.n==="Jupiter"?-8:o.k===0?o.mg:(o.n==="Saturn"?0.6:1.2);
+    return out.sort((a,b)=>pri(a)-pri(b)).slice(0,5);
+  }
+  function sensorStep(){
+    show(0,'<p>ഫോണിന്റെ ദിശാ സെൻസർ ഇതുവരെ ലഭിച്ചിട്ടില്ല.</p><button class="alb on" id="alSens">സെൻസർ അനുമതി നൽകുക<small>ഐഫോണിൽ ഇത് അമർത്തി "Allow" നൽകുക</small></button><button class="alb" id="alMan">✋ സെൻസർ ഇല്ലാതെ (മാനുവൽ) തുടരുക<small>സ്ക്രീൻ വലിച്ച് ആകാശം തിരിക്കാം</small></button><div id="alNote" class="mut" style="margin-top:6px"></div>');
+    $("alSens").onclick=async()=>{ await askSens(); $("alNote").textContent="സെൻസർ പരിശോധിക്കുന്നു..."; setTimeout(()=>{ if(st.sens) step1(); else $("alNote").textContent="സെൻസർ കിട്ടിയില്ല. ഫോൺ ഒന്ന് ചലിപ്പിച്ച് വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ മാനുവൽ തിരഞ്ഞെടുക്കുക."; },1500); };
+    $("alMan").onclick=()=>{ st.manual=true; $("hand").classList.add("on"); step1(); };
+  }
+  function step1(){
+    stop(); refresh();
+    if(!st.sens&&!st.manual) return sensorStep();
+    const sun=PL.find(p=>p.n==="Sun"), day=sun&&sun.alt>-6, list=cands(day);
+    let h='<p>ഏത് വസ്തുവിലേക്ക് ടെലിസ്കോപ്പ് തിരിക്കണം? ഇപ്പോൾ ആകാശത്തുള്ള തെളിഞ്ഞ ഒന്ന് തിരഞ്ഞെടുക്കുക:</p>';
+    if(day) h+='<div class="wn">☀ ഇപ്പോൾ പകലാണ്. സൂര്യനെ ഒരിക്കലും ടെലിസ്കോപ്പിലൂടെ നോക്കരുത്. പകൽ ചന്ദ്രനെ മാത്രം ഉപയോഗിക്കുക; അല്ലെങ്കിൽ രാത്രി അലൈൻ ചെയ്യുക.</div>';
+    list.forEach((o,i)=>{ h+='<button class="alb'+(i===0?' on':'')+'" data-i="'+i+'">'+(o.n==="Moon"?"🌙 ":o.k>1?"🪐 ":"✦ ")+E(name(o))+(i===0?' — ഏറ്റവും എളുപ്പം':'')+'<small>'+E(dirTxt(o))+'</small></button>'; });
+    if(!list.length) h+='<div class="wn">ഇപ്പോൾ അലൈൻ ചെയ്യാൻ പറ്റിയ തെളിഞ്ഞ വസ്തു ആകാശത്ത് കാണുന്നില്ല. ചന്ദ്രൻ / ശുക്രൻ / വ്യാഴം ഉദിച്ച ശേഷം വീണ്ടും ശ്രമിക്കുക.</div>';
+    h+='<button class="alb" id="alPick">ആകാശത്തിൽ തൊട്ട് തിരഞ്ഞെടുക്കുക<small>പരിചയമുള്ളവർക്ക് (പഴയ രീതി)</small></button>';
+    show(1,h);
+    sheet.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>step2(list[+b.dataset.i]));
+    $("alPick").onclick=()=>{ close(); st.mode="pick"; msg("അലൈൻ ചെയ്യാനുള്ള നക്ഷത്രത്തിൽ തൊടുക",2500); };
+  }
+  function step2(o){
+    stop(); picked=o;
+    show(2,'<p><b style="color:var(--g)">'+E(name(o))+'</b> ഇപ്പോൾ '+E(dirTxt(o))+'.</p><p>1. വെറും കണ്ണ് കൊണ്ട് ആകാശത്ത് അതിനെ കണ്ടെത്തുക.<br>2. ടെലിസ്കോപ്പ് അതിലേക്ക് ചൂണ്ടി ഐപീസിന്റെ കൃത്യം നടുവിൽ കൊണ്ടുവരിക.<br>3. ടെലിസ്കോപ്പ് ലോക്ക് ചെയ്യുക. ഫോൺ ഇളകാതെ ഘടിപ്പിച്ചിരിക്കണം (മുകൾഭാഗം ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിൽ).</p><div class="mut" id="alLive"></div><button class="alb on" id="alGo">✔ നടുവിൽ ആയി — അലൈൻ ചെയ്യുക</button><button class="alb" id="alBack">← വേറെ വസ്തു തിരഞ്ഞെടുക്കുക</button>');
+    const live=()=>{ const el=$("alLive"); if(!el) return stop();
+      if(st.manual||!st.sens){ el.textContent="മാനുവൽ മോഡ്: സ്ക്രീൻ വലിച്ച് ആകാശം തിരിക്കാം."; return; }
+      const s=st.sens, dA=wr(o.az-s.az), dL=o.alt-s.alt, a=Math.abs(dA), l=Math.abs(dL);
+      const parts=[]; if(a>=3) parts.push(a.toFixed(0)+"° "+(dA>0?"വലത്തേക്ക്":"ഇടത്തേക്ക്")); if(l>=3) parts.push(l.toFixed(0)+"° "+(dL>0?"മുകളിലേക്ക്":"താഴേക്ക്"));
+      el.textContent="ഏകദേശ സൂചന (കോമ്പസ് കൃത്യമല്ലാത്തതാകാം): "+(parts.length?"ഫോൺ "+parts.join(", ")+" തിരിക്കുക":"ഏകദേശം ശരിയായ ദിശയിൽ ✓"); };
+    live(); timer=setInterval(live,300);
+    $("alBack").onclick=step1; $("alGo").onclick=()=>step3(o);
+  }
+  function step3(o){
+    stop();
+    show(3,'<p style="text-align:center">ഫോണും ടെലിസ്കോപ്പും <b>അനങ്ങാതെ</b> നിർത്തുക</p><div id="alCnt" style="font-size:56px;font-weight:700;color:var(--g);text-align:center;line-height:1.2">3</div><div id="alNote" class="mut" style="text-align:center;min-height:22px"></div><button class="alb" id="alCancel">റദ്ദാക്കുക</button>');
+    let base={az:read().az,alt:read().alt}, start=Date.now();
+    timer=setInterval(()=>{
+      const r=read(), mv=Math.hypot(wr(r.az-base.az)*Math.cos(base.alt*D),r.alt-base.alt);
+      if(!st.manual&&st.sens&&mv>1.2){ base={az:r.az,alt:r.alt}; start=Date.now(); const n=$("alNote"); if(n) n.textContent="അനങ്ങി! വീണ്ടും തുടങ്ങുന്നു — അനങ്ങാതെ നിർത്തുക"; }
+      const left=Math.max(0,3-(Date.now()-start)/1000), c=$("alCnt"); if(c) c.textContent=Math.ceil(left);
+      if(left<=0){ stop(); finish(o); } },100);
+    $("alCancel").onclick=()=>step2(o);
+  }
+
+  // ---- ഫിറ്റിംഗ് / അലൈൻ കൃത്യത പരിശോധന ----
+  function verify(t,o){
+    stop(); refresh();
+    show(0,'<b>🔎 ഫിറ്റിംഗ് പരിശോധന</b><p>ടെലിസ്കോപ്പ് <b style="color:var(--g)">'+E(name(t))+'</b> ലേക്ക് തിരിച്ച് ഐപീസിൽ നടുവിൽ ആക്കുക. ('+E(dirTxt(t))+')</p><div id="vBig" style="font-size:34px;font-weight:700;text-align:center;line-height:1.3">—</div><div id="vTxt" class="mut" style="text-align:center;min-height:42px"></div><button class="alb on" id="vOk">✔ നടുവിൽ ആയി — ഫലം കാണിക്കുക</button><button class="alb" id="vAgain">വീണ്ടും അലൈൻ ചെയ്യുക</button><button class="alb" id="vDone">അടയ്ക്കുക</button>');
+    let frozen=false;
+    const err=()=>{ refresh(); const c=cur(), a=c.alt*D,b=t.alt*D; return Math.acos(Math.min(1,Math.sin(a)*Math.sin(b)+Math.cos(a)*Math.cos(b)*Math.cos((c.az-t.az)*D)))/D; };
+    const upd=()=>{ const el=$("vBig"); if(!el) return stop(); if(frozen) return;
+      if(!st.manual&&!st.sens){ el.textContent="സെൻസർ ഇല്ല"; return; }
+      const e=err(); el.textContent="വ്യത്യാസം "+e.toFixed(1)+"°"; el.style.color=e<1.5?"#22c55e":e<3?"#fbbf24":"#f87171"; };
+    upd(); timer=setInterval(upd,300);
+    $("vOk").onclick=()=>{ frozen=true; stop(); const e=err(), big=$("vBig"), tx=$("vTxt");
+      let c,m; if(e<1.5){c="#22c55e";m="✓ ഫിറ്റിംഗും അലൈനും ശരിയാണ്. ഫോൺ ഉറച്ചിരിക്കുന്നു."} else if(e<3){c="#fbbf24";m="ഏകദേശം ശരി. കുറഞ്ഞ മാഗ്നിഫിക്കേഷൻ ഐപീസിൽ വസ്തുവിനെ കാണാം. കൂടുതൽ കൃത്യത വേണമെങ്കിൽ ഫോൺ ഒന്നുകൂടി മുറുക്കി വീണ്ടും അലൈൻ ചെയ്യുക."} else {c="#f87171";m="✗ കൃത്യമല്ല. ഫോൺ ഇളകുന്നുണ്ടോ എന്ന് നോക്കുക; ഫോണിന്റെ നീളമുള്ള ഭാഗം ടെലിസ്കോപ്പ് ട്യൂബിന് സമാന്തരമാകണം; ഫോൺ മുറുക്കി വീണ്ടും അലൈൻ ചെയ്യുക."}
+      big.textContent="വ്യത്യാസം "+e.toFixed(1)+"°"; big.style.color=c; tx.textContent=m; tx.style.color=c; };
+    $("vAgain").onclick=step1; $("vDone").onclick=close;
+  }
+  function finish(o){
+    refresh(); const s=read();
+    st.off={az:wr(o.az-s.az),alt:o.alt-s.alt}; st.aligned=true; st.mode="idle"; st.alStar=o;
+    show(0,'<div style="font-size:22px;color:#22c55e;font-weight:700">✓ അലൈൻ ചെയ്തു</div><p>ഇനി താഴെ തിരഞ്ഞ് ഒരു ലക്ഷ്യം തിരഞ്ഞെടുക്കുക. ചുവന്ന വരയും "ഉയരം / ദിശ" വ്യത്യാസവും ടെലിസ്കോപ്പ് എങ്ങോട്ട് നീക്കണമെന്ന് കാണിക്കും.</p><button class="alb" id="alCheck">🔎 ശരിയായോ എന്ന് പരിശോധിക്കുക<small>മറ്റൊരു തെളിഞ്ഞ വസ്തുവിലേക്ക് ടെലിസ്കോപ്പ് തിരിച്ച് നോക്കാം</small></button><button class="alb on" id="alDone">പൂർത്തിയായി</button>');
+    $("alDone").onclick=close;
+    $("alCheck").onclick=()=>{
+      const sun=PL.find(p=>p.n==="Sun"), others=cands(sun&&sun.alt>-6).filter(x=>x!==o);
+      const sep=x=>{ const a=o.alt*D,b=x.alt*D; return Math.acos(Math.min(1,Math.sin(a)*Math.sin(b)+Math.cos(a)*Math.cos(b)*Math.cos((o.az-x.az)*D))); };
+      others.sort((x,y)=>sep(y)-sep(x)); const t=others[0];
+      if(!t){ msg("പരിശോധിക്കാൻ മറ്റൊരു വസ്തു ഇല്ല",2000); return; }
+      st.tgt=t; verify(t,o);
+    };
+  }
+  // ◎ അലൈൻ ബട്ടൺ ഇനി വിസാർഡ് തുറക്കും
+  $("alignBtn").onclick=()=>{ if(st.mode!=="idle"){ st.mode="idle"; msg("",1); return; } step1(); };
 })();
 </script></body></html>
