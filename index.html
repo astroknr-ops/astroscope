@@ -49,14 +49,28 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
 #alw .alb.on small{color:var(--a)}
 #alw .wn{background:rgba(248,113,113,.14);border:1px solid rgba(248,113,113,.5);padding:8px 10px;border-radius:10px;color:#fecaca;margin:8px 0;font-size:14px}
 #alw .mut{color:var(--m);font-size:13px}
+
+#tmWin,#wlWin{position:fixed;inset:0;z-index:13;background:rgba(2,6,23,.85);display:none;align-items:center;justify-content:center}
+#tmWin .box,#wlWin .box{position:relative;width:min(92vw,400px);max-height:88vh;overflow:auto;padding:16px 18px;font-size:15px}
+#tmWin h2,#wlWin h2{color:var(--g);font-size:17px;margin:0 30px 10px 0}
+#tmWin .row{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}#tmWin .row button{flex:1;min-width:70px;padding:10px 6px}
+#tmWin input[type=datetime-local],#wlWin textarea{width:100%;font-size:16px;padding:10px;margin:6px 0;border-radius:10px;background:#0b1220;color:#e5e7eb;border:1px solid var(--b);font-family:inherit}
+#wlWin textarea{min-height:140px}
+#top{flex-wrap:nowrap;gap:3px}#top button{padding:7px 5px;min-width:0;flex:0 0 auto}#top #alignBtn{padding:7px 8px}#top .box{padding:6px 5px}
+#tmChip{position:fixed;left:50%;transform:translateX(-50%);top:calc(100px + env(safe-area-inset-top,0px));z-index:5;display:none;background:rgba(251,191,36,.18);border:1px solid #fbbf24;color:#fde68a;border-radius:14px;padding:3px 12px;font-size:12px}
+#credit{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:8;display:none;background:var(--p);border:1px solid var(--g);border-radius:14px;padding:10px 38px 10px 14px;font-size:13px;line-height:1.6;box-shadow:0 0 18px rgba(0,0,0,.7)}
+#credit b{color:var(--g);font-size:15px}#credit small{color:var(--m);display:block}#credit a{color:var(--a)}
+#credit #crX{position:absolute;right:6px;top:6px;padding:2px 9px;width:auto;margin:0}
+#credit #crBar{position:absolute;left:14px;right:14px;bottom:3px;height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}#credit #crBar i{display:block;height:100%;width:100%;background:var(--g);transform-origin:left}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="appHead"><h1>ASTROSCOPE</h1><small>ആസ്ട്രോ കേരള / കണ്ണൂരിനു വേണ്ടി പ്രഭാകരൻ കോവൂർ നിർമ്മിച്ചത്</small></div>
 <div class="bar" id="top">
  <button id="alignBtn">◎ അലൈൻ</button><button id="fm">−</button><span class="box" id="fov" style="padding:6px 9px">60°</span><button id="fp">+</button>
- <button id="wp">&lt;</button><button id="wn">&gt;</button><span style="flex:1"></span><button id="hand" title="കൈ / കോമ്പസ്">✋</button><button id="gear">⚙</button><button id="q">❓</button>
+ <button id="wp">&lt;</button><button id="wn">&gt;</button><span style="flex:1"></span><button id="hand" title="കൈ / കോമ്പസ്">✋</button><button id="tmBtn" title="സമയം / തീയതി">🕒</button><button id="gear">⚙</button><button id="q">❓</button>
 </div>
 <div class="box" id="set">
+ <button id="setX" style="position:absolute;right:6px;top:6px;padding:2px 9px">✕</button><div style="height:18px"></div>
  <label>മാഗ്നിറ്റ്യൂഡ് (നക്ഷത്രം) ≤ <span><button id="smm">−</button> <b id="sm">4</b> <button id="smp">+</button></span></label>
  <label>DSO ≤ <span><button id="dmm">−</button> <b id="dm">8</b> <button id="dmp">+</button></span></label>
  <label>രാത്രി (ചുവപ്പ്) മോഡ് <input type="checkbox" id="night"></label>
@@ -68,13 +82,33 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
  <button id="reset" style="width:100%;margin-top:6px">↻ അലൈൻമെന്റ് / ലക്ഷ്യം ഒഴിവാക്കുക</button>
  <button id="sens" style="width:100%;margin-top:6px">സെൻസർ അനുമതി നൽകുക</button>
 </div>
+
+<div id="tmWin"><div class="box"><button id="tmX" style="position:absolute;right:8px;top:8px;padding:2px 9px">✕</button>
+<h2>🕒 സമയം / തീയതി</h2>
+<div id="tmNow" style="color:var(--m);font-size:13px"></div>
+<input type="datetime-local" id="tmIn">
+<div class="row"><button id="tmApply" class="on">ഈ സമയത്തെ ആകാശം കാണിക്കുക</button></div>
+<div class="row"><button data-d="-86400000">−1 ദിവസം</button><button data-d="86400000">+1 ദിവസം</button></div>
+<div class="row"><button data-d="-3600000">−1 മണിക്കൂർ</button><button data-d="3600000">+1 മണിക്കൂർ</button></div>
+<div class="row"><button id="tmLive">● ഇപ്പോഴത്തെ സമയം (തത്സമയം)</button></div>
+<div class="mut" style="color:var(--m);font-size:12px">ടെലിസ്കോപ്പിൽ അലൈൻ ചെയ്യുമ്പോൾ തത്സമയ സമയം തന്നെ ഉപയോഗിക്കുക. മറ്റൊരു സമയം ആകാശം മുൻകൂട്ടി കാണാൻ മാത്രം.</div>
+</div></div>
+<div id="wlWin"><div class="box"><button id="wlX" style="position:absolute;right:8px;top:8px;padding:2px 9px">✕</button>
+<h2>📋 കാണേണ്ട വസ്തുക്കളുടെ പട്ടിക</h2>
+<div style="color:var(--m);font-size:13px">കോമ ഇട്ട് എഴുതുക (ഉദാ: M42, Sirius, Mars)</div>
+<textarea id="wlTxt"></textarea>
+<div class="row" style="display:flex;gap:6px"><button id="wlSave" class="on" style="flex:1;padding:10px">സേവ് ചെയ്യുക</button><button id="wlCancel" style="flex:1;padding:10px">റദ്ദാക്കുക</button></div>
+</div></div>
+<div id="tmChip">⏱ സിമുലേറ്റഡ് സമയം</div>
+<div id="credit"><button id="crX">✕</button><b>ASTROSCOPE</b><br>ആസ്ട്രോ കേരള / കണ്ണൂരിനു വേണ്ടി നിർമ്മിച്ചത് — പ്രഭാകരൻ കോവൂർ<small>© 2026 ആസ്ട്രോ കണ്ണൂർ · പകർപ്പവകാശം സംരക്ഷിതം · <a href="https://astroknr-ops.github.io/AASTRORIYAM/" target="_blank" rel="noopener">ആസ്ട്രോറിയം</a></small><div id="crBar"><i></i></div></div>
 <div id="msg"></div>
 <div class="bar" id="bot">
  <div class="box" id="info">ലക്ഷ്യം തിരഞ്ഞെടുക്കാൻ ആകാശത്തിൽ ഒരു വസ്തുവിൽ തൊടുക അല്ലെങ്കിൽ താഴെ തിരയുക.</div>
  <div style="display:flex;gap:6px"><input id="s" list="dl" placeholder="തിരയുക: M42, Sirius, Mars, ഓറിയോൺ…" style="flex:1"><button id="go">പോകൂ</button></div>
  <datalist id="dl"></datalist>
 </div>
-<div id="help"><div class="box">
+<div id="help"><div class="box" style="position:relative">
+<button id="helpX" style="position:absolute;right:8px;top:8px;padding:2px 9px">✕</button>
 <div style="text-align:center"><img src="icon-192.png" alt="അസ്ട്രോസ്കോപ്" width="96" height="96"></div><h2>അസ്ട്രോസ്കോപ് — ഉപയോഗിക്കുന്ന വിധം</h2>
 <p>ടെലിസ്കോപ്പിൽ ഫോൺ ഘടിപ്പിച്ച് ഒരു വസ്തുവിൽ നിന്ന് മറ്റൊന്നിലേക്ക് "ഹോപ്പ്" ചെയ്യാനുള്ള വഴികാട്ടി.</p>
 <ul><li>ഫോണിന്റെ <b>മുകൾഭാഗം</b> ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലേക്കും, സ്ക്രീൻ ട്യൂബിന് സമാന്തരമായും ഘടിപ്പിക്കുക.</li>
@@ -166,7 +200,7 @@ let st={mag:+(localStorage.getItem("as_mag")||4),dso:+(localStorage.getItem("as_
 function horiz(o,gmst){const H=(gmst+loc.lon-o.ra)*D,f=loc.lat*D,d=o.de*D;const sa=Math.sin(d)*Math.sin(f)+Math.cos(d)*Math.cos(f)*Math.cos(H);let alt=Math.asin(sa)/D;const az=rev(Math.atan2(-Math.cos(d)*Math.sin(H),Math.sin(d)*Math.cos(f)-Math.cos(d)*Math.sin(f)*Math.cos(H))/D);
  if(o.par)alt-=o.par*Math.cos(alt*D);return{az,alt}}
 let OBJ=ALL,CLN=[];
-function refresh(){const t=Date.now(),J=jd(t),T=(J-2451545)/365.25,gm=rev(280.46061837+360.98564736629*(J-2451545)),bd=bodies(t);
+function refresh(){const t=Date.now()+(st.dt||0),J=jd(t),T=(J-2451545)/365.25,gm=rev(280.46061837+360.98564736629*(J-2451545)),bd=bodies(t);
  for(const o of ALL){if(o.k===0||o.k===1){const p=prec(o,T),h=horiz(p,gm);o.az=h.az;o.alt=h.alt}}
  for(const b of bd){const o=PL.find(p=>p.n===b.n),h=horiz(b,gm);o.ra=b.ra;o.de=b.de;o.az=h.az;o.alt=h.alt;o.ar=b.ar}
  CLN=LN.map(l=>{const a=horiz(prec(l.a,T),gm),b=horiz(prec(l.b,T),gm);return{a,b}});
@@ -236,7 +270,7 @@ function find(){const o=lookup($("s").value);if(o){st.tgt=o;$("s").blur()}else m
 let WL=(localStorage.getItem("as_wl")||"M41, M47, M44, M45, M42, M31, M13").split(/[,\n]+/).map(s=>s.trim()).filter(Boolean),wi=-1;
 function wlGo(d){if(!WL.length)return;wi=(wi+d+WL.length)%WL.length;const o=lookup(WL[wi]);if(o){st.tgt=o;msg(WL[wi],900)}else msg(WL[wi]+" കണ്ടില്ല",1200)}
 $("wp").onclick=()=>wlGo(-1);$("wn").onclick=()=>wlGo(1);
-$("wedit").onclick=()=>{const v=prompt("കാണേണ്ട വസ്തുക്കളുടെ പട്ടിക (കോമ ഇട്ട്):",WL.join(", "));if(v!==null){WL=v.split(/[,\n]+/).map(s=>s.trim()).filter(Boolean);localStorage.setItem("as_wl",WL.join(", "));wi=-1}};
+$("wedit").onclick=()=>{$("wlTxt").value=WL.join(", ");$("wlWin").style.display="flex"};$("wlX").onclick=$("wlCancel").onclick=()=>$("wlWin").style.display="none";$("wlSave").onclick=()=>{WL=$("wlTxt").value.split(/[,\n]+/).map(s=>s.trim()).filter(Boolean);localStorage.setItem("as_wl",WL.join(", "));wi=-1;$("wlWin").style.display="none"};
 document.querySelectorAll("#flt input").forEach(i=>{i.checked=!!FL[i.dataset.f];i.onchange=()=>{FL[i.dataset.f]=i.checked?1:0;localStorage.setItem("as_fl",JSON.stringify(FL))}});
 $("go").onclick=find;$("s").addEventListener("keydown",e=>e.key=="Enter"&&find());
 // തുടക്കം
@@ -422,5 +456,58 @@ draw();
   }
   // ◎ അലൈൻ ബട്ടൺ ഇനി വിസാർഡ് തുറക്കും
   $("alignBtn").onclick=()=>{ if(st.mode!=="idle"){ st.mode="idle"; msg("",1); return; } step1(); };
+})();
+
+// ===== സമയം/തീയതി വിൻഡോ, ക്ലോസ് ബട്ടണുകൾ, സെൻസർ ഓട്ടോ അനുമതി =====
+(function(){
+  st.dt=0;
+  const pad=n=>String(n).padStart(2,"0");
+  const loc=t=>{const d=new Date(t);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
+  const show=t=>new Date(t).toLocaleString("ml-IN",{dateStyle:"medium",timeStyle:"short"});
+  const win=$("tmWin"), chip=$("tmChip");
+  function upd(){ const t=Date.now()+st.dt; $("tmIn").value=loc(t); $("tmNow").textContent="ഇപ്പോൾ കാണിക്കുന്നത്: "+show(t)+(st.dt?"  (സിമുലേറ്റഡ്)":"  (തത്സമയം)");
+    chip.style.display=st.dt?"block":"none"; chip.textContent="⏱ "+show(t)+" · തൊടുക"; try{refresh()}catch(e){} }
+  chip.style.pointerEvents="auto"; chip.onclick=()=>{upd();win.style.display="flex"};
+  $("tmBtn").onclick=()=>{upd();win.style.display="flex"};
+  $("tmX").onclick=()=>win.style.display="none";
+  $("tmApply").onclick=()=>{ const v=$("tmIn").value; if(!v) return; const t=new Date(v).getTime(); if(isNaN(t)) return; st.dt=t-Date.now(); if(Math.abs(st.dt)<60000) st.dt=0; upd(); win.style.display="none"; };
+  win.querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{ st.dt+=+b.dataset.d; upd(); });
+  $("tmLive").onclick=()=>{ st.dt=0; upd(); win.style.display="none"; };
+  win.addEventListener("click",e=>{ if(e.target===win) win.style.display="none"; });
+  $("wlWin").addEventListener("click",e=>{ if(e.target.id==="wlWin") $("wlWin").style.display="none"; });
+  // ക്ലോസ് ബട്ടണുകൾ
+  $("setX").onclick=()=>$("set").style.display="none";
+  $("helpX").onclick=()=>{ $("help").style.display="none"; try{localStorage.setItem("as_help","1")}catch(e){} };
+  // സെൻസർ: ആദ്യ സ്പർശനത്തിൽ തന്നെ അനുമതി ചോദിക്കും (iOS-ന് സ്പർശനം നിർബന്ധം)
+  let tried=false;
+  const auto=()=>{ if(tried||st.sens) return; tried=true;
+    document.removeEventListener("click",auto,true); document.removeEventListener("touchend",auto,true);
+    try{ askSens(); }catch(e){} };
+  if(!st.sens){ document.addEventListener("click",auto,true); document.addEventListener("touchend",auto,true); }
+})();
+
+// ===== ക്രെഡിറ്റ് വിൻഡോ (30 സെക്കൻഡ്, ഇടയ്ക്കിടെ) + സ്ക്രീൻ സ്ലീപ് തടയൽ =====
+(function(){
+  const cr=$("credit"), bar=cr.querySelector("#crBar i"); let hideT=null;
+  const busy=()=>["help","manWin","alignWin","tmWin","wlWin"].some(id=>{const e=$(id);return e&&getComputedStyle(e).display!=="none"})||getComputedStyle($("alw")||document.body).display==="block"&&$("alw");
+  function hide(){ clearTimeout(hideT); cr.style.display="none"; }
+  function showCredit(){
+    if(cr.style.display==="block") return;
+    cr.style.display="block"; bar.style.transition="none"; bar.style.transform="scaleX(1)"; void bar.offsetWidth; bar.style.transition="transform 30s linear"; bar.style.transform="scaleX(0)";
+    clearTimeout(hideT); hideT=setTimeout(hide,30000);
+  }
+  $("crX").onclick=hide;
+  setTimeout(showCredit,800);
+  setInterval(()=>{ if(!document.hidden&&!(busy())) showCredit(); },10*60*1000);
+  // ---- സ്ക്രീൻ ഓൺ (Wake Lock) — സ്വയം ഓൺ ----
+  let wl=null; const chk=$("wake"); const off=()=>{try{return localStorage.getItem("as_wake_off")==="1"}catch(e){return false}};
+  async function lock(){ if(off()||wl||document.hidden||!navigator.wakeLock) return;
+    try{ wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>{wl=null}); chk.checked=true; }catch(e){ wl=null; } }
+  async function unlock(){ try{ if(wl) await wl.release(); }catch(e){} wl=null; }
+  chk.onchange=async()=>{ if(chk.checked){ try{localStorage.removeItem("as_wake_off")}catch(e){} await lock(); if(!wl) msg("ഈ ഫോണിൽ സ്ക്രീൻ ഓൺ ലഭ്യമല്ല",2000); } else { try{localStorage.setItem("as_wake_off","1")}catch(e){} await unlock(); } };
+  chk.checked=!off();
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) lock(); });
+  lock();
+  ["click","touchend"].forEach(ev=>document.addEventListener(ev,lock,true));
 })();
 </script></body></html>
