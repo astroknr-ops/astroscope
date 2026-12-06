@@ -62,6 +62,15 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
 #credit b{color:var(--g);font-size:15px}#credit small{color:var(--m);display:block}#credit a{color:var(--a)}
 #credit #crX{position:absolute;right:6px;top:6px;padding:2px 9px;width:auto;margin:0}
 #credit #crBar{position:absolute;left:14px;right:14px;bottom:3px;height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}#credit #crBar i{display:block;height:100%;width:100%;background:var(--g);transform-origin:left}
+
+#sunWarn{position:fixed;left:8px;right:8px;top:calc(104px + env(safe-area-inset-top,0px));z-index:12;display:none;pointer-events:none;background:rgba(127,29,29,.95);border:2px solid #ef4444;color:#fff;border-radius:12px;padding:10px 12px;font-size:20px;font-weight:700;line-height:1.35;text-align:center}
+#sunDanger{position:fixed;inset:0;z-index:14;display:none;pointer-events:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(220,38,38,.62);color:#fff;font-size:30px;font-weight:700;line-height:1.35;text-shadow:0 2px 8px #000;animation:sunf .6s infinite alternate}
+@keyframes sunf{from{background:rgba(220,38,38,.45)}to{background:rgba(185,28,28,.82)}}
+#sunDanger small{display:block;font-size:17px;font-weight:600;margin-top:12px}
+#dirCard{position:relative;font-size:12.5px;line-height:1.55;padding:6px 30px 6px 10px;max-height:28vh;overflow:auto;display:none;user-select:text;-webkit-user-select:text}
+#dirCard.day{max-height:40vh;border-color:#ef4444;color:#fecaca;background:rgba(127,29,29,.9);font-size:14px;font-weight:700}
+#dirCard #dirX{position:absolute;right:4px;top:4px;padding:1px 7px;font-size:12px;width:auto;margin:0}
+#dirCard .met{color:#fcd34d}#dirCard .mut{color:var(--m)}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="appHead"><h1>ASTROSCOPE</h1><small>ആസ്ട്രോ കേരള / കണ്ണൂരിനു വേണ്ടി പ്രഭാകരൻ കോവൂർ നിർമ്മിച്ചത്</small></div>
@@ -75,6 +84,7 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
  <label>DSO ≤ <span><button id="dmm">−</button> <b id="dm">8</b> <button id="dmp">+</button></span></label>
  <label>രാത്രി (ചുവപ്പ്) മോഡ് <input type="checkbox" id="night"></label>
  <label>സ്ക്രീൻ ഓൺ ആയിരിക്കട്ടെ <input type="checkbox" id="wake"></label>
+ <label>🧭 ദിശാ വിവരം കാണിക്കുക <input type="checkbox" id="dirOn"></label>
  <label>സ്ഥലം (GPS) <button id="gps">📍 എടുക്കുക</button></label>
  <div id="loc" style="color:var(--m);font-size:12px"></div>
  <div id="flt" style="margin:6px 0;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px"><label><input type="checkbox" data-f="ln"> രാശി വരകൾ</label><label><input type="checkbox" data-f="cn"> രാശി പേര്</label><label><input type="checkbox" data-f="nm"> നക്ഷത്ര പേര്</label><label><input type="checkbox" data-f="Oc"> OC</label><label><input type="checkbox" data-f="Gc"> GC</label><label><input type="checkbox" data-f="Ga"> ഗാലക്സി</label><label><input type="checkbox" data-f="Ne"> നെബുല</label></div>
@@ -101,8 +111,10 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
 </div></div>
 <div id="tmChip">⏱ സിമുലേറ്റഡ് സമയം</div>
 <div id="credit"><button id="crX">✕</button><b>ASTROSCOPE</b><br>ആസ്ട്രോ കേരള / കണ്ണൂരിനു വേണ്ടി നിർമ്മിച്ചത് — പ്രഭാകരൻ കോവൂർ<small>© 2026 ആസ്ട്രോ കണ്ണൂർ · പകർപ്പവകാശം സംരക്ഷിതം · <a href="https://astroknr-ops.github.io/AASTRORIYAM/" target="_blank" rel="noopener">ആസ്ട്രോറിയം</a></small><div id="crBar"><i></i></div></div>
+<div id="sunWarn"></div><div id="sunDanger"></div>
 <div id="msg"></div>
 <div class="bar" id="bot">
+ <div class="box" id="dirCard"><button id="dirX">✕</button><div id="dirTxt"></div></div>
  <div class="box" id="info">ലക്ഷ്യം തിരഞ്ഞെടുക്കാൻ ആകാശത്തിൽ ഒരു വസ്തുവിൽ തൊടുക അല്ലെങ്കിൽ താഴെ തിരയുക.</div>
  <div style="display:flex;gap:6px"><input id="s" list="dl" placeholder="തിരയുക: M42, Sirius, Mars, ഓറിയോൺ…" style="flex:1"><button id="go">പോകൂ</button></div>
  <datalist id="dl"></datalist>
@@ -111,7 +123,8 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
 <button id="helpX" style="position:absolute;right:8px;top:8px;padding:2px 9px">✕</button>
 <div style="text-align:center"><img src="icon-192.png" alt="അസ്ട്രോസ്കോപ്" width="96" height="96"></div><h2>അസ്ട്രോസ്കോപ് — ഉപയോഗിക്കുന്ന വിധം</h2>
 <p>ടെലിസ്കോപ്പിൽ ഫോൺ ഘടിപ്പിച്ച് ഒരു വസ്തുവിൽ നിന്ന് മറ്റൊന്നിലേക്ക് "ഹോപ്പ്" ചെയ്യാനുള്ള വഴികാട്ടി.</p>
-<ul><li>ഫോണിന്റെ <b>മുകൾഭാഗം</b> ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലേക്കും, സ്ക്രീൻ ട്യൂബിന് സമാന്തരമായും ഘടിപ്പിക്കുക.</li>
+<ul><li style="color:#fecaca"><b>⚠ സുരക്ഷ:</b> ഔദ്യോഗിക സോളാർ ഫിൽട്ടർ ഇല്ലാതെ ടെലിസ്കോപ്പ് കൊണ്ടോ ഫൈൻഡർ കൊണ്ടോ സൂര്യനെ ഒരിക്കലും നോക്കരുത്; കണ്ണിന് ശാശ്വത ക്ഷതം സംഭവിക്കാം. പകൽ ടെലിസ്കോപ്പ് സൂര്യന്റെ ദിശയിൽ വന്നാൽ ആപ്പ് ചുവന്ന മുന്നറിയിപ്പ് കാണിക്കും.</li>
+<li>ഫോണിന്റെ <b>മുകൾഭാഗം</b> ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലേക്കും, സ്ക്രീൻ ട്യൂബിന് സമാന്തരമായും ഘടിപ്പിക്കുക.</li>
 <li>തെളിഞ്ഞ ഒരു വസ്തുവിലേക്ക് (ചന്ദ്രൻ / ശുക്രൻ / നക്ഷത്രം) ടെലിസ്കോപ്പ് തിരിച്ച് <b>◎ അലൈൻ</b> അമർത്തുക. ആപ്പ് ഘട്ടം ഘട്ടമായി പറഞ്ഞുതരും: വസ്തു തിരഞ്ഞെടുക്കുക → ടെലിസ്കോപ്പിൽ നടുവിൽ ആക്കുക → "അലൈൻ ചെയ്യുക" അമർത്തി 3 സെക്കൻഡ് അനങ്ങാതെ നിർത്തുക.</li>
 <li>ഇനി കാണേണ്ട വസ്തുവിൽ തൊടുക (അല്ലെങ്കിൽ തിരയുക). വരയും താഴത്തെ "ഉയരം / ദിശ" സംഖ്യകളും പൂജ്യത്തോടടുക്കുംവരെ ടെലിസ്കോപ്പ് നീക്കുക.</li>
 <li>ഓരോ പുതിയ ലക്ഷ്യത്തിനും വീണ്ടും അലൈൻ ചെയ്യുക (ഗൈറോ പതുക്കെ തെറ്റും).</li>
@@ -126,14 +139,25 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
 <ol><li>ആപ്പ് തുറന്ന്, ടെലിസ്കോപ്പിൽ ഘടിപ്പിക്കും മുമ്പ് ഫോൺ "8" പോലെ വീശി കോമ്പസ് ശരിയാക്കുക.</li>
 <li>ഫോണിന്റെ <b>മുകൾഭാഗം</b> ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലേക്ക് വരണം; ഫോൺ ട്യൂബിനോട് ചേർന്ന് പരന്ന് ഇരിക്കണം. (ക്യാമറ ഉപയോഗിക്കുന്ന സാധാരണ സ്കൈ ആപ്പുകളിൽ നിന്ന് ഇത് വ്യത്യസ്തമാണ്.)</li>
 <li>കാണേണ്ട വസ്തുവിനടുത്തുള്ള, എളുപ്പം തിരിച്ചറിയാവുന്ന തിളക്കമുള്ള നക്ഷത്രത്തിലേക്ക് ടെലിസ്കോപ്പ് തിരിക്കുക. ഉദാ: M41, M47 കാണാൻ സിറിയസ്.</li>
-<li><b>◎ അലൈൻ</b> അമർത്തി ആ നക്ഷത്രത്തിൽ തൊടുക. 3 സെക്കൻഡ് അനങ്ങാതെ നിർത്തുക. "അലൈൻഡ് ✓" കാണിക്കും; മധ്യത്തിലെ ക്രോസ് ടെലിസ്കോപ്പ് നോക്കുന്ന ഭാഗമാണ്.</li>
+<li><b>◎ അലൈൻ</b> അമർത്തുക. ആപ്പ് ഘട്ടം ഘട്ടമായി പറയും: (1) ആപ്പ് കാണിക്കുന്ന പട്ടികയിൽ നിന്ന് ഒരു വസ്തു (ചന്ദ്രൻ / ശുക്രൻ / തെളിഞ്ഞ നക്ഷത്രം) തിരഞ്ഞെടുക്കുക, (2) ടെലിസ്കോപ്പിൽ അതിനെ നടുവിൽ ആക്കുക, (3) "അലൈൻ ചെയ്യുക" അമർത്തി 3 സെക്കൻഡ് അനങ്ങാതെ നിർത്തുക. "✓ അലൈൻ ചെയ്തു" കാണിക്കും; മധ്യത്തിലെ ക്രോസ് ടെലിസ്കോപ്പ് നോക്കുന്ന ഭാഗമാണ്. പിന്നീട് "🔎 പരിശോധിക്കുക" കൊണ്ട് മറ്റൊരു വസ്തുവിൽ കൃത്യത നോക്കാം.</li>
 <li>കാണേണ്ട വസ്തുവിൽ തൊടുക അല്ലെങ്കിൽ താഴെ തിരയുക. ചുവന്ന വരയും "ഉയരം / ദിശ" വ്യത്യാസവും കാണിക്കും.</li>
 <li>ആ സംഖ്യകൾ പൂജ്യത്തിനടുത്ത് (✓) എത്തുംവരെ ടെലിസ്കോപ്പ് നീക്കുക. ദിശ + ആണെങ്കിൽ ക്ലോക്ക്‌വൈസ് (വലത്തോട്ട്), ഉയരം + ആണെങ്കിൽ മുകളിലേക്ക്.</li>
 <li>അടുത്ത വസ്തുവിന് മുമ്പ് വീണ്ടും അലൈൻ ചെയ്യുക. ഫോണിലെ ഗൈറോ കുറേ നേരം/കുറേ നീക്കങ്ങൾക്ക് ശേഷം കൃത്യത നഷ്ടപ്പെടും.</li></ol>
 <h3>ഐഫോൺ ഉപയോക്താക്കൾ</h3>
-<ul><li>ആപ്പ് തുറന്ന ശേഷം ⚙ → "സെൻസർ അനുമതി നൽകുക" അമർത്തി അനുമതി കൊടുക്കണം (iOS 13+).</li><li>സ്ഥലത്തിന്: Settings → Privacy → Location Services ഓൺ, Safari Websites → "While Using".</li></ul>
+<ul><li>ആപ്പ് തുറന്ന് സ്ക്രീനിൽ ആദ്യമായി തൊടുമ്പോൾ സെൻസർ അനുമതി ചോദിക്കും; "Allow" അമർത്തുക (iOS 13+). വന്നില്ലെങ്കിൽ ⚙ → "സെൻസർ അനുമതി നൽകുക".</li><li>സ്ഥലത്തിന്: Settings → Privacy → Location Services ഓൺ, Safari Websites → "While Using".</li></ul>
 <h3>ഇൻസ്റ്റാൾ ചെയ്യൽ</h3>
 <ul><li>Android Chrome: ⋮ → "Install app" / "Add to Home screen".</li><li>iPhone Safari: Share → "Add to Home Screen".</li><li>ഓഫ്‌ലൈൻ പരിശോധന: എല്ലാ ആപ്പും അടച്ച് ഫ്ലൈറ്റ് മോഡിൽ ഐക്കൺ തൊടുക. ഫോണുകളിൽ ആദ്യ തവണ ഇന്റർനെറ്റ് വേണം.</li></ul>
+<h3>☀ സൂര്യ സുരക്ഷ</h3>
+<ul><li style="color:#fecaca"><b>ഔദ്യോഗിക സോളാർ ഫിൽട്ടർ ഇല്ലാതെ ടെലിസ്കോപ്പ്, ബൈനോക്കുലർ, ഫൈൻഡർ എന്നിവ കൊണ്ട് സൂര്യനെ ഒരിക്കലും നോക്കരുത്.</b> കണ്ണിന് ശാശ്വത ക്ഷതം / അന്ധത സംഭവിക്കാം.</li>
+<li>പകൽ സമയത്ത് ചക്രവാളരേഖയിൽ ചുവന്ന മുന്നറിയിപ്പും താഴെ ചുവന്ന പെട്ടിയും കാണിക്കും.</li>
+<li>ഫോൺ സെൻസർ മോഡിൽ ടെലിസ്കോപ്പ് സൂര്യന്റെ ദിശയോട് അടുത്താൽ (അലൈൻ ചെയ്തെങ്കിൽ 20°, ഇല്ലെങ്കിൽ 30° ഉള്ളിൽ) മുന്നറിയിപ്പും, ഏകദേശം 8° / 15° ഉള്ളിൽ സ്ക്രീൻ മുഴുവൻ ചുവപ്പായ അപകട സന്ദേശവും വൈബ്രേഷനും വരും. ഉടൻ ടെലിസ്കോപ്പ് തിരിക്കുക.</li>
+<li>ഈ മുന്നറിയിപ്പ് ഫോൺ കോമ്പസിനെ ആശ്രയിച്ചുള്ളതാണ്, 100% കൃത്യമല്ല. അത് ഒരു സുരക്ഷാ സഹായം മാത്രം; സുരക്ഷ ഉറപ്പാക്കേണ്ടത് നിങ്ങളാണ്.</li>
+<li>പകൽ സൂര്യൻ ചന്ദ്രനോട് 25°-ൽ കുറവ് അടുത്താണെങ്കിൽ ആ ചന്ദ്രനിൽ അലൈൻ ചെയ്യാൻ ആപ്പ് നിർദ്ദേശിക്കില്ല. സൂര്യനിൽ അലൈൻ ചെയ്യാനും അനുവദിക്കില്ല.</li>
+<li>സൂര്യൻ മറഞ്ഞ ശേഷം (രാത്രി) ഈ മുന്നറിയിപ്പുകൾ വരില്ല. സമയം 🕒 ൽ മാറ്റിയാലും ഈ മുന്നറിയിപ്പ് യഥാർത്ഥ (ഇപ്പോഴത്തെ) സമയം നോക്കിയാണ്.</li></ul>
+<h3>🕒 സമയം / തീയതി</h3>
+<p>മുകളിലെ 🕒 അമർത്തി മറ്റൊരു തീയതിയിലെ / സമയത്തെ ആകാശം കാണാം (ഉദാ: രാത്രി 9 മണിക്ക് ഏത് ഗ്രഹം എവിടെ). "● ഇപ്പോഴത്തെ സമയം" അമർത്തിയാൽ തത്സമയത്തിലേക്ക് മടങ്ങും. ◎ അലൈൻ ചെയ്യുമ്പോൾ തത്സമയ സമയം ആപ്പ് സ്വയം ഉപയോഗിക്കും.</p>
+<h3>🧭 ദിശാ വിവരം (താഴെ പെട്ടി)</h3>
+<p>രാത്രി ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിലുള്ള ഗ്രഹങ്ങൾ, ചന്ദ്രൻ, തെളിഞ്ഞ നക്ഷത്രങ്ങൾ, രാശി, ഇപ്പോൾ സജീവമായ ഉൽക്കാവർഷം (റേഡിയന്റ് എവിടെ) എന്നിവ കാണിക്കും. ✕ കൊണ്ടോ ⚙ ലെ "ദിശാ വിവരം" ടിക്ക് മാറ്റിയോ ഒളിപ്പിക്കാം. ഉൽക്കാവർഷ തീയതികളും റേഡിയന്റ് സ്ഥാനങ്ങളും ഏകദേശ കണക്കാണ്.</p>
 <h3>പ്രശ്നപരിഹാരം</h3>
 <ul><li><b>ആകാശം പ്രതീക്ഷിച്ചതിൽ നിന്ന് വ്യത്യസ്തം:</b> ⚙ ൽ സ്ഥലവും ഫോണിലെ സമയവും ശരിയാണോ എന്ന് നോക്കുക; GPS അമർത്തുക.</li>
 <li><b>ഫോൺ നീക്കിയിട്ടും ഒന്നും മാറുന്നില്ല:</b> സെൻസർ അനുമതി നൽകിയോ? മറ്റ് സ്കൈ ആപ്പുകൾ പ്രവർത്തിക്കുന്നുണ്ടോ?</li>
@@ -144,7 +168,7 @@ button.on{border-color:var(--a);color:var(--a);font-weight:700}
 <li><b>പിഞ്ച് ചെയ്യുമ്പോൾ പേജ് മുഴുവൻ വലുതാകുന്നു:</b> ബ്രൗസറിലെ "force zoom" ഓഫ് ചെയ്യുക. ഐഫോണിൽ ഇത് ഒഴിവാക്കാൻ വഴിയില്ല; − / + ബട്ടണുകൾ ഉപയോഗിക്കുക.</li></ul>
 <h3>നിയന്ത്രണങ്ങൾ</h3>
 <ul><li><b>മുകളിൽ ഇടത്:</b> ◎ അലൈൻ (✗ അലൈൻ ചെയ്തിട്ടില്ല, ✓ അലൈൻഡ്), − / + കാഴ്ച (FOV), &lt; &gt; കാണേണ്ട വസ്തുക്കളുടെ പട്ടിക.</li>
-<li><b>മുകളിൽ വലത്:</b> ✋ മാനുവൽ / സെൻസർ മോഡ്, ⚙ ക്രമീകരണം, ❓ സഹായം.</li>
+<li><b>മുകളിൽ വലത്:</b> ✋ മാനുവൽ / സെൻസർ മോഡ്, 🕒 സമയം / തീയതി, ⚙ ക്രമീകരണം, ❓ സഹായം.</li>
 <li><b>⚙ ക്രമീകരണം:</b> നക്ഷത്ര/DSO മാഗ്നിറ്റ്യൂഡ് പരിധി, ചുവപ്പ് രാത്രി മോഡ്, സ്ക്രീൻ ഓൺ, GPS, രാശി വര/പേര്/നക്ഷത്ര പേര്, OC / GC / ഗാലക്സി / നെബുല ഫിൽട്ടർ, പട്ടിക മാറ്റൽ, ↻ അലൈൻമെന്റ് ഒഴിവാക്കൽ, സെൻസർ അനുമതി.</li>
 <li><b>താഴെ:</b> ലക്ഷ്യത്തിന്റെ വിവരം, ഉയരം/ദിശ വ്യത്യാസം, തിരയൽ (പേര്, M നമ്പർ, NGC നമ്പർ).</li>
 <li><b>ചിഹ്നങ്ങൾ:</b> വെള്ള ഡോട്ട് നക്ഷത്രം; നീല ഡോട്ടഡ് വൃത്തം OC; വൃത്തവും കുരിശും GC; ദീർഘവൃത്തം ഗാലക്സി; ചതുരം നെബുല; മഞ്ഞ ഡോട്ട് ഗ്രഹം/ചന്ദ്രൻ/സൂര്യൻ; ചുവപ്പ് വൃത്തം ലക്ഷ്യം.</li>
@@ -231,12 +255,14 @@ function draw(){const c=cur(),dp=devicePixelRatio;k=(W/2)/Math.tan(st.fov/2*D);x
   if(o.k===1){if(o.t=="Ga")x.ellipse(p.x,p.y,r*1.3,r*.7,-.5,0,7);else if(o.t=="Ne")x.rect(p.x-r,p.y-r,2*r,2*r);else{x.arc(p.x,p.y,r,0,7);if(o.t=="Gc"){x.moveTo(p.x-r,p.y);x.lineTo(p.x+r,p.y);x.moveTo(p.x,p.y-r);x.lineTo(p.x,p.y+r)}else x.setLineDash([3*dp,3*dp])}x.stroke();x.setLineDash([])}else{x.arc(p.x,p.y,r,0,7);x.fill()}
   const lab=o.k>1||(o.k===0&&o.n&&FL.nm&&(o.mg<2.6||st.fov<40))||(o.k===1&&(((/^M\d/.test(o.n)||o.n2)&&(o.mg<7||st.fov<25))||st.fov<10));
   if(lab){x.fillStyle=o.k===1?"#7dd3fc":o.k>1?"#fcd34d":"#cbd5e1";x.fillText((o.ml?o.ml+" · ":"")+(o.n2&&o.k===1&&st.fov<25?o.n2:o.n),p.x+r+4*dp,p.y)}
+  if(o.n==="Sun"){x.strokeStyle="#ef4444";x.lineWidth=2*dp;x.beginPath();x.arc(p.x,p.y,r+8*dp,0,7);x.stroke();x.fillStyle="#ef4444";x.fillText("⚠ നോക്കരുത്",p.x+r+4*dp,p.y+16*dp)}
   if(o.k!==0||o.n)st.hit.push({o,p})}
  if(st.tgt){const t=st.tgt,p=proj(t,c);x.strokeStyle="#f43f5e";x.lineWidth=2*dp;
    if(p){x.beginPath();x.arc(p.x,p.y,12*dp,0,7);x.stroke()}
    let dx,dy;if(p){dx=p.x-W/2;dy=p.y-H/2}else{dx=1;dy=0}const L=Math.hypot(dx,dy)||1,m=Math.min(L,Math.min(W,H)*.45);
    x.beginPath();x.setLineDash([8*dp,6*dp]);x.moveTo(W/2,H/2);x.lineTo(W/2+dx/L*m,H/2+dy/L*m);x.stroke();x.setLineDash([]);
-   const dA=wr(t.az-c.az),dL=t.alt-c.alt;$("info").innerHTML=`<b>${t.ml?t.ml+" · ":""}${t.n||"നക്ഷത്രം"}${t.n2?" ("+t.n2+")":""}</b>${t.t?" · "+TY[t.t]:""}${t.k===0?" · mag "+t.mg:""} &nbsp; ഉയരം ${t.alt.toFixed(1)}° · ദിശ ${t.az.toFixed(1)}°`+(t.alt<0?" <span style='color:#f43f5e'>(ചക്രവാളത്തിന് താഴെ)</span>":"")+`<div id="dd">ഉയരം ${dL>=0?"+":""}${dL.toFixed(1)}° ${Math.abs(dL)<.3?"✓":dL>0?"↑ മുകളിലേക്ക്":"↓ താഴേക്ക്"} &nbsp; ദിശ ${dA>=0?"+":""}${dA.toFixed(1)}° ${Math.abs(dA)<.3?"✓":dA>0?"→ വലത്":"← ഇടത്"}</div>`}
+   const dA=wr(t.az-c.az),dL=t.alt-c.alt;$("info").innerHTML=(t.n==="Sun"?'<div style="color:#fca5a5;font-weight:700;font-size:15px">⚠ സോളാർ ഫിൽട്ടർ ഇല്ലാതെ സൂര്യനിലേക്ക് ടെലിസ്കോപ്പ് തിരിക്കരുത്!</div>':"")+`<b>${t.ml?t.ml+" · ":""}${t.n||"നക്ഷത്രം"}${t.n2?" ("+t.n2+")":""}</b>${t.t?" · "+TY[t.t]:""}${t.k===0?" · mag "+t.mg:""} &nbsp; ഉയരം ${t.alt.toFixed(1)}° · ദിശ ${t.az.toFixed(1)}°`+(t.alt<0?" <span style='color:#f43f5e'>(ചക്രവാളത്തിന് താഴെ)</span>":"")+`<div id="dd">ഉയരം ${dL>=0?"+":""}${dL.toFixed(1)}° ${Math.abs(dL)<.3?"✓":dL>0?"↑ മുകളിലേക്ക്":"↓ താഴേക്ക്"} &nbsp; ദിശ ${dA>=0?"+":""}${dA.toFixed(1)}° ${Math.abs(dA)<.3?"✓":dA>0?"→ വലത്":"← ഇടത്"}</div>`}
+ if(window.hzMsg)hzMsg(c,dp);
  x.strokeStyle=st.aligned?"#22c55e":"#94a3b8";x.lineWidth=1.5*dp;const R=14*dp;x.beginPath();x.moveTo(W/2-R*2,H/2);x.lineTo(W/2-R/2,H/2);x.moveTo(W/2+R/2,H/2);x.lineTo(W/2+R*2,H/2);x.moveTo(W/2,H/2-R*2);x.lineTo(W/2,H/2-R/2);x.moveTo(W/2,H/2+R/2);x.lineTo(W/2,H/2+R*2);x.stroke();x.beginPath();x.arc(W/2,H/2,R,0,7);x.stroke();
  $("alignBtn").textContent=st.mode=="pick"?"തൊടുക…":st.mode=="wait"?"⏱ "+st.cnt:st.aligned?"◎ ✓":"◎ ✗ അലൈൻ";
  requestAnimationFrame(draw)}
@@ -248,7 +274,7 @@ cv.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY};moved=0});
 cv.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(st.manual&&moved>6){const f=st.fov/innerWidth;st.man.az=rev(st.man.az-dx*f);st.man.alt=Math.max(-90,Math.min(90,st.man.alt+dy*f))}drag={x:e.clientX,y:e.clientY}});
 cv.addEventListener("pointerup",e=>{drag=null;if(moved>6)return;const o=pick(e.clientX*devicePixelRatio,e.clientY*devicePixelRatio);if(!o)return;
  if(st.mode=="pick"){startAlign(o)}else{st.tgt=o;$("s").value=""}});
-function startAlign(o){st.mode="wait";st.alStar=o;st.cnt=3;msg((o.ml||o.n)+" — 3 സെക്കൻഡ് അനങ്ങാതെ",0);const iv=setInterval(()=>{st.cnt--;if(st.cnt<=0){clearInterval(iv);const s=st.manual||!st.sens?st.man:st.sens,t=o;st.off={az:wr(t.az-s.az),alt:t.alt-s.alt};st.aligned=true;st.mode="idle";msg("അലൈൻഡ് ✓",1200)}},1000)}
+function startAlign(o){if(o.n==="Sun"){st.mode="idle";msg("⚠ സൂര്യനിൽ അലൈൻ ചെയ്യരുത്! ടെലിസ്കോപ്പ് സൂര്യനിലേക്ക് തിരിക്കരുത്",3500);return}st.mode="wait";st.alStar=o;st.cnt=3;msg((o.ml||o.n)+" — 3 സെക്കൻഡ് അനങ്ങാതെ",0);const iv=setInterval(()=>{st.cnt--;if(st.cnt<=0){clearInterval(iv);const s=st.manual||!st.sens?st.man:st.sens,t=o;st.off={az:wr(t.az-s.az),alt:t.alt-s.alt};st.aligned=true;st.mode="idle";msg("അലൈൻഡ് ✓",1200)}},1000)}
 $("alignBtn").onclick=()=>{if(st.mode=="idle"){if(!st.sens&&!st.manual)msg("സെൻസർ ഇല്ല — ✋ ഉപയോഗിക്കുക",1800);st.mode="pick";msg("അലൈൻ ചെയ്യാനുള്ള നക്ഷത്രത്തിൽ തൊടുക",2500)}else{st.mode="idle";msg("",1)}};
 const setF=v=>{st.fov=Math.max(2,Math.min(120,v));$("fov").textContent=Math.round(st.fov)+"°"};
 $("fm").onclick=()=>setF(st.fov*1.4);$("fp").onclick=()=>setF(st.fov/1.4);
@@ -378,9 +404,13 @@ draw();
     sheet.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:var(--g);font-size:16px">◎ ഫോൺ അലൈൻ'+(n?" · ഘട്ടം "+n+" / 3":"")+'</b><button id="alwX" style="padding:4px 12px">✕</button></div>'+body;
     sheet.style.display="block"; sheet.scrollTop=0; $("alwX").onclick=close;
   }
+  const sunO=()=>PL.find(p=>p.n==="Sun");
+  const sepSun=o=>{ const q=sunO(); if(!q) return 99; const a=o.alt*D,b=q.alt*D; return Math.acos(Math.min(1,Math.sin(a)*Math.sin(b)+Math.cos(a)*Math.cos(b)*Math.cos((o.az-q.az)*D)))/D; };
+  const WN2='<div class="wn" style="font-size:16px;font-weight:700">☀ പകലാണ്! സൂര്യനിലേക്ക് ടെലിസ്കോപ്പ് തിരിയാതിരിക്കാൻ ശ്രദ്ധിക്കുക. ഔദ്യോഗിക സോളാർ ഫിൽട്ടർ ഇല്ലാതെ സൂര്യനെ നോക്കിയാൽ കണ്ണിന് ശാശ്വത ക്ഷതം സംഭവിക്കാം.</div>';
+  const isDay=()=>{ const q=sunO(); return q&&q.alt>-6; };
   function cands(day){
     const out=[];
-    for(const o of PL){ if(o.n==="Sun"||o.n==="Mercury") continue; if(day&&o.n!=="Moon") continue; if(o.alt>15&&o.alt<80) out.push(o); }
+    for(const o of PL){ if(o.n==="Sun"||o.n==="Mercury") continue; if(day&&o.n!=="Moon") continue; if(day&&sepSun(o)<25) continue; if(o.alt>15&&o.alt<80) out.push(o); }
     if(!day) for(const o of ALL){ if(o.k===0&&o.n&&o.mg<=1.6&&o.alt>20&&o.alt<80) out.push(o); }
     const pri=o=>o.n==="Moon"?-10:o.n==="Venus"?-9:o.n==="Jupiter"?-8:o.k===0?o.mg:(o.n==="Saturn"?0.6:1.2);
     return out.sort((a,b)=>pri(a)-pri(b)).slice(0,5);
@@ -395,7 +425,7 @@ draw();
     if(!st.sens&&!st.manual) return sensorStep();
     const sun=PL.find(p=>p.n==="Sun"), day=sun&&sun.alt>-6, list=cands(day);
     let h='<p>ഏത് വസ്തുവിലേക്ക് ടെലിസ്കോപ്പ് തിരിക്കണം? ഇപ്പോൾ ആകാശത്തുള്ള തെളിഞ്ഞ ഒന്ന് തിരഞ്ഞെടുക്കുക:</p>';
-    if(day) h+='<div class="wn">☀ ഇപ്പോൾ പകലാണ്. സൂര്യനെ ഒരിക്കലും ടെലിസ്കോപ്പിലൂടെ നോക്കരുത്. പകൽ ചന്ദ്രനെ മാത്രം ഉപയോഗിക്കുക; അല്ലെങ്കിൽ രാത്രി അലൈൻ ചെയ്യുക.</div>';
+    if(day) h+='<div class="wn" style="font-size:16px;font-weight:700">☀ ഇപ്പോൾ പകലാണ്. ഔദ്യോഗിക സോളാർ ഫിൽട്ടർ ഇല്ലാതെ സൂര്യനെ ഒരിക്കലും ടെലിസ്കോപ്പിലൂടെ നോക്കരുത്. പകൽ ചന്ദ്രനെ മാത്രം ഉപയോഗിക്കുക (സൂര്യനോട് 25°-ൽ കുറവ് അടുത്താണെങ്കിൽ കാണിക്കില്ല); അല്ലെങ്കിൽ രാത്രി അലൈൻ ചെയ്യുക.</div>';
     list.forEach((o,i)=>{ h+='<button class="alb'+(i===0?' on':'')+'" data-i="'+i+'">'+(o.n==="Moon"?"🌙 ":o.k>1?"🪐 ":"✦ ")+E(name(o))+(i===0?' — ഏറ്റവും എളുപ്പം':'')+'<small>'+E(dirTxt(o))+'</small></button>'; });
     if(!list.length) h+='<div class="wn">ഇപ്പോൾ അലൈൻ ചെയ്യാൻ പറ്റിയ തെളിഞ്ഞ വസ്തു ആകാശത്ത് കാണുന്നില്ല. ചന്ദ്രൻ / ശുക്രൻ / വ്യാഴം ഉദിച്ച ശേഷം വീണ്ടും ശ്രമിക്കുക.</div>';
     h+='<button class="alb" id="alPick">ആകാശത്തിൽ തൊട്ട് തിരഞ്ഞെടുക്കുക<small>പരിചയമുള്ളവർക്ക് (പഴയ രീതി)</small></button>';
@@ -405,7 +435,7 @@ draw();
   }
   function step2(o){
     stop(); picked=o;
-    show(2,'<p><b style="color:var(--g)">'+E(name(o))+'</b> ഇപ്പോൾ '+E(dirTxt(o))+'.</p><p>1. വെറും കണ്ണ് കൊണ്ട് ആകാശത്ത് അതിനെ കണ്ടെത്തുക.<br>2. ടെലിസ്കോപ്പ് അതിലേക്ക് ചൂണ്ടി ഐപീസിന്റെ കൃത്യം നടുവിൽ കൊണ്ടുവരിക.<br>3. ടെലിസ്കോപ്പ് ലോക്ക് ചെയ്യുക. ഫോൺ ഇളകാതെ ഘടിപ്പിച്ചിരിക്കണം (മുകൾഭാഗം ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിൽ).</p><div class="mut" id="alLive"></div><button class="alb on" id="alGo">✔ നടുവിൽ ആയി — അലൈൻ ചെയ്യുക</button><button class="alb" id="alBack">← വേറെ വസ്തു തിരഞ്ഞെടുക്കുക</button>');
+    show(2,(isDay()?WN2:'')+'<p><b style="color:var(--g)">'+E(name(o))+'</b> ഇപ്പോൾ '+E(dirTxt(o))+'.</p><p>1. വെറും കണ്ണ് കൊണ്ട് ആകാശത്ത് അതിനെ കണ്ടെത്തുക.<br>2. ടെലിസ്കോപ്പ് അതിലേക്ക് ചൂണ്ടി ഐപീസിന്റെ കൃത്യം നടുവിൽ കൊണ്ടുവരിക.<br>3. ടെലിസ്കോപ്പ് ലോക്ക് ചെയ്യുക. ഫോൺ ഇളകാതെ ഘടിപ്പിച്ചിരിക്കണം (മുകൾഭാഗം ടെലിസ്കോപ്പ് നോക്കുന്ന ദിശയിൽ).</p><div class="mut" id="alLive"></div><button class="alb on" id="alGo">✔ നടുവിൽ ആയി — അലൈൻ ചെയ്യുക</button><button class="alb" id="alBack">← വേറെ വസ്തു തിരഞ്ഞെടുക്കുക</button>');
     const live=()=>{ const el=$("alLive"); if(!el) return stop();
       if(st.manual||!st.sens){ el.textContent="മാനുവൽ മോഡ്: സ്ക്രീൻ വലിച്ച് ആകാശം തിരിക്കാം."; return; }
       const s=st.sens, dA=wr(o.az-s.az), dL=o.alt-s.alt, a=Math.abs(dA), l=Math.abs(dL);
@@ -489,7 +519,7 @@ draw();
 // ===== ക്രെഡിറ്റ് വിൻഡോ (30 സെക്കൻഡ്, ഇടയ്ക്കിടെ) + സ്ക്രീൻ സ്ലീപ് തടയൽ =====
 (function(){
   const cr=$("credit"), bar=cr.querySelector("#crBar i"); let hideT=null;
-  const busy=()=>["help","manWin","alignWin","tmWin","wlWin"].some(id=>{const e=$(id);return e&&getComputedStyle(e).display!=="none"})||getComputedStyle($("alw")||document.body).display==="block"&&$("alw");
+  const busy=()=>["help","manWin","alignWin","tmWin","wlWin","alw"].some(id=>{const e=$(id);return e&&getComputedStyle(e).display!=="none"});
   function hide(){ clearTimeout(hideT); cr.style.display="none"; }
   function showCredit(){
     if(cr.style.display==="block") return;
@@ -509,5 +539,114 @@ draw();
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) lock(); });
   lock();
   ["click","touchend"].forEach(ev=>document.addEventListener(ev,lock,true));
+})();
+
+// ===== സൂര്യ സുരക്ഷ (യഥാർത്ഥ സമയം നോക്കി) + ദിശാ വിവരം (ഗ്രഹങ്ങൾ, രാശി, ഉൽക്കാവർഷം) =====
+(function(){
+  const DIRN=["വടക്ക്","വടക്ക്-കിഴക്ക്","കിഴക്ക്","തെക്ക്-കിഴക്ക്","തെക്ക്","തെക്ക്-പടിഞ്ഞാറ്","പടിഞ്ഞാറ്","വടക്ക്-പടിഞ്ഞാറ്"];
+  const dirN=az=>DIRN[Math.round(az/45)%8];
+  const E=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const sw=$("sunWarn"), sd=$("sunDanger"), dc=$("dirCard"), dtx=$("dirTxt"), dX=$("dirX");
+  const sepD=(a1,l1,a2,l2)=>{ const p=l1*D,q=l2*D; return Math.acos(Math.max(-1,Math.min(1,Math.sin(p)*Math.sin(q)+Math.cos(p)*Math.cos(q)*Math.cos((a1-a2)*D))))/D; };
+  const gmst=t=>{ const J=jd(t); return rev(280.46061837+360.98564736629*(J-2451545)); };
+  const NOW=()=>Date.now()+(st.dt||0);
+  let last={day:false,sep:99,alt:-90,az:0}, vibT=0;
+
+  // ---- സൂര്യ സുരക്ഷ: യഥാർത്ഥ സമയത്തെ സൂര്യൻ vs ടെലിസ്കോപ്പ് ദിശ ----
+  function safety(){
+    let s; try{ const t=Date.now(), b=bodies(t).find(x=>x.n==="Sun"); s=horiz(b,gmst(t)); }catch(e){ return; }
+    const day=s.alt>-0.8; window.__sunDay=day;
+    const c=cur(), sep=sepD(c.az,c.alt,s.az,s.alt), sm=!st.manual&&!!st.sens;
+    last={day,sep,alt:s.alt,az:s.az};
+    const thr=st.aligned?{w:20,d:8}:{w:30,d:15};
+    let mode=0;
+    if(day&&sm){ if(sep<thr.d) mode=2; else if(sep<thr.w) mode=1; }
+    else if(day&&!sm&&sep<5) mode=1;
+    if(mode===2){
+      sd.innerHTML='<div>⚠ അപകടം!<br>ടെലിസ്കോപ്പ് സൂര്യന്റെ ദിശയിൽ — ഉടൻ തിരിക്കുക!<small>ഔദ്യോഗിക സോളാർ ഫിൽട്ടർ ഇല്ലാതെ സൂര്യനെ നോക്കിയാൽ കണ്ണിന് ശാശ്വത ക്ഷതം സംഭവിക്കാം. (സൂര്യനിൽ നിന്ന് ഏകദേശം '+sep.toFixed(0)+'°)</small></div>';
+      sd.style.display="flex"; sw.style.display="none";
+      if(navigator.vibrate&&Date.now()-vibT>1500){ vibT=Date.now(); try{navigator.vibrate([300,120,300])}catch(e){} }
+    } else if(mode===1){
+      sd.style.display="none";
+      sw.innerHTML='⚠ ടെലിസ്കോപ്പ് സൂര്യനോട് അടുക്കുന്നു ('+sep.toFixed(0)+'° അകലെ)<br><span style="font-size:15px;font-weight:600">സോളാർ ഫിൽട്ടർ ഇല്ലെങ്കിൽ ദിശ മാറ്റുക</span>';
+      sw.style.display="block";
+    } else { sd.style.display="none"; sw.style.display="none"; }
+  }
+
+  // ---- ചക്രവാളരേഖയിൽ പകൽ സന്ദേശം ----
+  window.hzMsg=function(c,dp){
+    if(!window.__sunDay) return;
+    const p=proj({az:c.az,alt:0},c); if(!p||p.y<0||p.y>H) return;
+    const txt="☀ പകൽ · സോളാർ ഫിൽട്ടർ ഇല്ലാതെ സൂര്യനെ നോക്കരുത്!";
+    x.save(); x.textAlign="center"; x.textBaseline="middle";
+    let fs=15*dp; x.font="700 "+fs+'px "Manjari","Noto Sans Malayalam",sans-serif';
+    let w=x.measureText(txt).width+22*dp; const mx=W-12*dp; if(w>mx){ fs*=mx/w; x.font="700 "+fs+'px "Manjari","Noto Sans Malayalam",sans-serif'; w=mx; }
+    const h=fs+14*dp, y=Math.min(H-60*dp,Math.max(70*dp,p.y+(h/2)+8*dp)), r=8*dp, X=W/2-w/2, Y=y-h/2;
+    x.fillStyle="rgba(127,29,29,.92)"; x.strokeStyle="#ef4444"; x.lineWidth=2*dp;
+    x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); x.fill(); x.stroke();
+    x.fillStyle="#fff"; x.fillText(txt,W/2,y); x.restore();
+  };
+
+  // ---- ഉൽക്കാവർഷങ്ങൾ: [പേര്, തുടക്കം(മാസം*100+ദിവസം), അവസാനം, ഉച്ചം, RA°, Dec°, ZHR, ഉച്ച തീയതി] ----
+  const SH=[
+    ["ക്വാഡ്രാന്റിഡ്സ്",1228,112,104,230,49,80,"ജനു 3–4"],
+    ["ലൈറിഡ്സ്",414,430,422,271,34,18,"ഏപ്രി 22"],
+    ["ഈറ്റാ അക്വേറിഡ്സ്",419,528,506,338,-1,50,"മേയ് 6"],
+    ["സതേൺ ഡെൽറ്റ അക്വേറിഡ്സ്",712,823,730,339,-16,25,"ജൂലൈ 30"],
+    ["പെർസിഡ്സ്",717,824,812,48,58,100,"ഓഗ 12–13"],
+    ["ഡ്രാക്കോണിഡ്സ്",1006,1010,1008,262,54,10,"ഒക്ടോ 8"],
+    ["ഓറിയോണിഡ്സ്",1002,1107,1021,95,16,20,"ഒക്ടോ 21"],
+    ["സതേൺ ടോറിഡ്സ്",920,1120,1105,52,13,5,"നവം 5"],
+    ["നോർത്തേൺ ടോറിഡ്സ്",1020,1210,1112,58,22,5,"നവം 12"],
+    ["ലിയോണിഡ്സ്",1106,1130,1117,152,22,15,"നവം 17"],
+    ["ജെമിനിഡ്സ്",1204,1220,1214,112,33,150,"ഡിസം 14"],
+    ["അർസിഡ്സ്",1217,1226,1222,217,76,10,"ഡിസം 22"]
+  ];
+  const act=(a,b,m)=>a<=b?(m>=a&&m<=b):(m>=a||m<=b);
+  function showers(c){
+    const d=new Date(NOW()), m=(d.getMonth()+1)*100+d.getDate(), gm=gmst(NOW()), out=[];
+    for(const r of SH){ if(!act(r[1],r[2],m)) continue;
+      const h=horiz({ra:r[4],de:r[5]},gm), near=sepD(c.az,c.alt,h.az,h.alt);
+      out.push('<div class="met">🌠 <b>'+r[0]+'</b> ഉൽക്കാവർഷം സജീവം (ഉച്ചം '+r[7]+', ZHR ≈'+r[6]+') — '+(h.alt>0?'റേഡിയന്റ് '+dirN(h.az)+', '+h.alt.toFixed(0)+'° ഉയരത്തിൽ'+(near<30?' <b>(ഈ ദിശയിൽ!)</b>':''):'റേഡിയന്റ് ഇപ്പോൾ ചക്രവാളത്തിന് താഴെ')+'</div>'); }
+    return out.join("");
+  }
+
+  // ---- ദിശാ വിവരം ----
+  const off=()=>{ try{return localStorage.getItem("as_dir_off")==="1"}catch(e){return false} };
+  function info(){
+    if(last.day){
+      dc.className="box day"; dc.style.display="block"; dX.style.display="none";
+      dtx.innerHTML='☀ ഇപ്പോൾ പകൽ — ഔദ്യോഗിക സോളാർ ഫിൽട്ടർ ഇല്ലാതെ ടെലിസ്കോപ്പ് കൊണ്ട് സൂര്യനെ നോക്കരുത്; കണ്ണിന് ശാശ്വത ക്ഷതം സംഭവിക്കാം.<br><span style="font-weight:600">സൂര്യൻ: '+dirN(last.az)+', '+last.alt.toFixed(0)+'° ഉയരത്തിൽ · ടെലിസ്കോപ്പ് ദിശയിൽ നിന്ന് '+last.sep.toFixed(0)+'° അകലെ</span>';
+      return;
+    }
+    dX.style.display="";
+    if(off()){ dc.style.display="none"; dc.className="box"; return; }
+    dc.className="box"; dc.style.display="block";
+    const c=cur(), it=[];
+    for(const o of ALL){
+      if(o.n==="Sun"||o.alt<-1) continue;
+      let lim=0;
+      if(o.k>=2) lim=15; else if(o.k===0) lim=(o.n&&o.mg<=2.2)?10:0; else if(o.k===1) lim=(o.n&&o.mg<=8)?4:0;
+      if(!lim) continue;
+      const sp=sepD(c.az,c.alt,o.az,o.alt); if(sp<lim) it.push([sp,(o.ml||o.n)+(o.k===1?" ("+o.n+")":"")+" "+sp.toFixed(0)+"°"]);
+    }
+    it.sort((a,b)=>a[0]-b[0]);
+    let cn=null,cb=30; for(const q of CN){ if(q.alt<0) continue; const sp=sepD(c.az,c.alt,q.az,q.alt); if(sp<cb){cb=sp;cn=q;} }
+    let h='<b>🧭 ദിശ: '+dirN(c.az)+', '+c.alt.toFixed(0)+'° ഉയരം</b>';
+    h+=it.length?'<div>ഈ ദിശയിൽ: '+it.slice(0,5).map(a=>E(a[1])).join(" · ")+'</div>':'<div class="mut">ഈ ദിശയിൽ പ്രത്യേക വസ്തു ഇല്ല</div>';
+    if(cn) h+='<div class="mut">സമീപത്തെ രാശി: '+E(cn.ml||cn.n)+'</div>';
+    h+=showers(c);
+    dtx.innerHTML=h;
+  }
+  dX.onclick=()=>{ try{localStorage.setItem("as_dir_off","1")}catch(e){} $("dirOn").checked=false; info(); };
+  $("dirOn").checked=!off();
+  $("dirOn").onchange=e=>{ try{ if(e.target.checked) localStorage.removeItem("as_dir_off"); else localStorage.setItem("as_dir_off","1"); }catch(_){} info(); };
+
+  // ◎ അലൈൻ: സമയം സിമുലേറ്റഡ് ആണെങ്കിൽ ആദ്യം തത്സമയത്തിലേക്ക് മാറ്റും
+  const prev=$("alignBtn").onclick;
+  $("alignBtn").onclick=function(){ if(st.dt){ st.dt=0; try{ $("tmLive").onclick(); }catch(e){} msg("അലൈൻ ചെയ്യാൻ തത്സമയ സമയം ഉപയോഗിക്കുന്നു",2000); } return prev.apply(this,arguments); };
+
+  safety(); info();
+  setInterval(safety,400); setInterval(info,1000);
 })();
 </script></body></html>
